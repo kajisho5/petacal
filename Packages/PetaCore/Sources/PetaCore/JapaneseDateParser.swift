@@ -77,6 +77,11 @@ public enum JapaneseDateParser {
             let (mo, d) = monthFirst ? (a, b) : (b, a)
             return (1...12).contains(mo) ? DayKey(year: y, month: mo, day: d) : nil
         }
+        // 16.12.2026 (dots with the year last are day.month.year, as in Germany)
+        each(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.])"#) { m in
+            guard let d = number(m, 1), let mo = number(m, 2), let y = number(m, 3), (1...12).contains(mo) else { return nil }
+            return DayKey(year: y, month: mo, day: d)
+        }
         // English month names: "Fri, Dec 20", "December 20th, 2026", "20 Dec", "the 20th of December"
         let w = EnglishDates.weekdayAny, mon = EnglishDates.month, ord = EnglishDates.ordinal
         each(#"\b(?:\#(w),?\s+)?\#(mon)\s+(\d{1,2})\#(ord)\b(?:,?\s+(\d{4})\b)?"#) { m in

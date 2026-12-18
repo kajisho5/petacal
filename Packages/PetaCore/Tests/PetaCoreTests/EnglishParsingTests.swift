@@ -147,3 +147,37 @@ private func time(_ h: Int, _ m: Int = 0) -> QuickAddParser.Time { QuickAddParse
         #expect(TextEventExtractor.extract("明日15時", now: now, calendar: ny).first?.title == "予定")
     }
 }
+
+@Suite struct EnglishReceiptTests {
+    @Test func readsADollarReceipt() {
+        let text = """
+        CORNER BAKERY (fictional)
+        12/16/2026 08:41
+        Bagel            $3.50
+        Coffee           $2.25
+        Subtotal         $5.75
+        Tax              $0.51
+        TOTAL            $6.26
+        """
+        let draft = ReceiptReader.read(text, now: now, calendar: ny, currency: "USD")
+        #expect(draft.amount == 626)
+        #expect(draft.isPlus == false)
+        #expect(draft.day == day(2026, 12, 16))
+    }
+
+    @Test func readsEurosAndPlainDecimals() {
+        let euro = ReceiptReader.read("Summe 54,20 €\n16.12.2026", now: now, calendar: ny, currency: "EUR", monthFirst: false)
+        #expect(euro.amount == 5420)
+        #expect(euro.day == day(2026, 12, 16))
+        #expect(ReceiptReader.read("Amount due 1,234.56", now: now, calendar: ny, currency: "USD").amount == 123456)
+        #expect(ReceiptReader.read("Refund +$12", now: now, calendar: ny, currency: "USD").isPlus == true)
+        #expect(ReceiptReader.read("Payout received: USD 80.00", now: now, calendar: ny, currency: "USD").amount == 8000)
+        #expect(ReceiptReader.read("Payout received: USD 80.00", now: now, calendar: ny, currency: "USD").isPlus == true)
+    }
+
+    @Test func yenReceiptsAreUnchanged() {
+        let draft = ReceiptReader.read("合計 ¥2,400\n2026/12/16", now: now, calendar: ny)
+        #expect(draft.amount == 2400)
+        #expect(draft.isPlus == false)
+    }
+}

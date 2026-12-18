@@ -39,7 +39,7 @@ struct SummarySheet: View {
                 Section {
                     if let image {
                         ShareLink(item: Image(native: image),
-                                  preview: SharePreview(Text(verbatim: "\(year)年\(month)月のまとめ"), image: Image(native: image))) {
+                                  preview: SharePreview(Text("\(DateText.month(year: year, month: month))のまとめ"), image: Image(native: image))) {
                             Label("画像を保存・共有", systemImage: "square.and.arrow.up")
                         }
                     }
@@ -80,24 +80,25 @@ struct SummaryCard: View {
     private let navy = Color(red: 0.12, green: 0.16, blue: 0.27)
 
     var spoken: String {
-        var text = "\(year)年\(month)月のまとめ。プラス\(stats.plusCount)件、マイナス\(stats.minusCount)件。"
-        if showAmounts { text += "収支の合計 \(Yen.signed(stats.balanceTotal))。" }
+        var text = String(localized: "\(DateText.month(year: year, month: month))のまとめ。プラス\(stats.plusCount)件、マイナス\(stats.minusCount)件。")
+        if showAmounts { text += String(localized: "収支の合計 \(Amount.signed(stats.balanceTotal))。") }
         if includeOshi && stats.oshiCount > 0 {
-            text += "推し活・趣味 \(stats.oshiCount)件" + (showAmounts ? " \(Yen.plain(stats.oshiSpent))。" : "。")
+            text += showAmounts ? String(localized: "推し活・趣味 \(stats.oshiCount)件 \(Amount.plain(stats.oshiSpent))。")
+                : String(localized: "推し活・趣味 \(stats.oshiCount)件。")
         }
         return text
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(verbatim: "\(year)年\(month)月のまとめ")
+            Text("\(DateText.month(year: year, month: month))のまとめ")
                 .font(.system(size: 20, weight: .semibold))
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "収支の合計").font(.system(size: 13)).opacity(0.75)
-                Text(verbatim: showAmounts ? Yen.signed(stats.balanceTotal) : "＊＊＊")
+                Text("収支の合計").font(.system(size: 13)).opacity(0.75)
+                Text(verbatim: showAmounts ? Amount.signed(stats.balanceTotal) : "＊＊＊")
                     .font(.system(size: 40, weight: .bold))
                     .monospacedDigit()
-                Text(verbatim: "プラス \(stats.plusCount)件・マイナス \(stats.minusCount)件")
+                Text("プラス \(stats.plusCount)件・マイナス \(stats.minusCount)件")
                     .font(.system(size: 13)).opacity(0.75)
             }
             if !stats.byCategory.isEmpty {
@@ -106,7 +107,7 @@ struct SummaryCard: View {
                     HStack {
                         Text(verbatim: row.name)
                         Spacer()
-                        Text(verbatim: showAmounts ? Yen.signed(row.total) : "\(row.count)件").monospacedDigit()
+                        Text(verbatim: showAmounts ? Amount.signed(row.total) : String(localized: "\(row.count)件")).monospacedDigit()
                     }
                     .font(.system(size: 15))
                 }
@@ -114,9 +115,9 @@ struct SummaryCard: View {
             if includeOshi && stats.oshiCount > 0 {
                 Rectangle().fill(Color.white.opacity(0.25)).frame(height: 1)
                 HStack {
-                    Text(verbatim: "推し活・趣味")
+                    Text("推し活・趣味")
                     Spacer()
-                    Text(verbatim: showAmounts ? Yen.plain(stats.oshiSpent) : "\(stats.oshiCount)件").monospacedDigit()
+                    Text(verbatim: showAmounts ? Amount.plain(stats.oshiSpent) : String(localized: "\(stats.oshiCount)件")).monospacedDigit()
                 }
                 .font(.system(size: 15))
             }

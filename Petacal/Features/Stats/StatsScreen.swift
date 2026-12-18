@@ -97,7 +97,7 @@ struct StatsScreen: View {
                 .labelStyle(.iconOnly)
                 .frame(minWidth: 44, minHeight: 44)
             Spacer()
-            Text(verbatim: "\(month.year)年\(month.month)月")
+            Text(verbatim: DateText.month(year: month.year, month: month.month, short: true))
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -111,7 +111,7 @@ struct StatsScreen: View {
         let stats = self.stats
         return Card {
             Text("収支の合計").font(.subheadline).foregroundStyle(.secondary)
-            Text(verbatim: Yen.signed(stats.balanceTotal))
+            Text(verbatim: Amount.signed(stats.balanceTotal))
                 .font(.largeTitle.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.amount(stats.balanceTotal))
@@ -121,7 +121,7 @@ struct StatsScreen: View {
             if stats.oshiCount > 0 {
                 Divider()
                 LabeledContent {
-                    Text(verbatim: Yen.plain(stats.oshiSpent)).monospacedDigit()
+                    Text(verbatim: Amount.plain(stats.oshiSpent)).monospacedDigit()
                 } label: {
                     Text("推し活・趣味に使った金額（\(stats.oshiCount)件）")
                 }
@@ -137,15 +137,15 @@ struct StatsScreen: View {
         let last = series.last?.cumulative ?? 0
         return Card {
             Text("日ごとの収支").font(.headline)
-            Text("棒はその日の合計、線は月初めからの積み上げです。月末の時点で \(Yen.signed(last))。")
+            Text("棒はその日の合計、線は月初めからの積み上げです。月末の時点で \(Amount.signed(last))。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Chart {
                 ForEach(series) { day in
                     BarMark(x: .value("日", day.day), y: .value("その日の合計", day.total))
                         .foregroundStyle(day.total >= 0 ? Color.plusAmount : Color.minusAmount)
-                        .accessibilityLabel(Text(verbatim: "\(day.day)日"))
-                        .accessibilityValue(Text(verbatim: Yen.signed(day.total)))
+                        .accessibilityLabel(Text(verbatim: DateText.dayOfMonth(day.day)))
+                        .accessibilityValue(Text(verbatim: Amount.signed(day.total)))
                 }
                 ForEach(series) { day in
                     LineMark(x: .value("日", day.day), y: .value("積み上げ", day.cumulative))
@@ -184,10 +184,10 @@ struct StatsScreen: View {
                     BarMark(x: .value("合計", row.total), y: .value("種目", row.name))
                         .foregroundStyle(row.total >= 0 ? Color.plusAmount : Color.minusAmount)
                         .annotation(position: row.total >= 0 ? .trailing : .leading) {
-                            Text(verbatim: Yen.signed(row.total, unit: false)).font(.caption2).monospacedDigit()
+                            Text(verbatim: Amount.signed(row.total, unit: false)).font(.caption2).monospacedDigit()
                         }
                         .accessibilityLabel(Text(verbatim: row.name))
-                        .accessibilityValue(Text(verbatim: "\(Yen.signed(row.total)) \(row.count)件"))
+                        .accessibilityValue(Text(verbatim: Amount.signed(row.total) + " " + String(localized: "\(row.count)件")))
                 }
                 RuleMark(x: .value("0", 0)).foregroundStyle(Color.secondary.opacity(0.5))
             }
@@ -197,24 +197,24 @@ struct StatsScreen: View {
 
     /// 推し活・趣味の予算: how much of this month's budget is used, with a notice from 80%.
     private var budgetCard: some View {
-        let usage = BudgetUsage(limit: oshiBudget, spent: self.stats.oshiSpent)
+        let usage = BudgetUsage(limit: Amount.fromWhole(oshiBudget), spent: self.stats.oshiSpent)
         return Card {
             Text("推し活・趣味の予算").font(.headline)
             ProgressView(value: Double(min(usage.spent, usage.limit)), total: Double(max(usage.limit, 1)))
                 .tint(usage.level == .ok ? Color.accentColor : Color.warnAmount)
                 .accessibilityHidden(true)
-            Text("\(Yen.plain(usage.limit))のうち \(Yen.plain(usage.spent))（\(usage.percent)%）")
+            Text("\(Amount.plain(usage.limit))のうち \(Amount.plain(usage.spent))（\(usage.percent)%）")
                 .font(.subheadline)
                 .monospacedDigit()
             switch usage.level {
             case .ok:
-                Text("残り \(Yen.plain(usage.remaining))").font(.footnote).foregroundStyle(.secondary)
+                Text("残り \(Amount.plain(usage.remaining))").font(.footnote).foregroundStyle(.secondary)
             case .near:
-                Label("予算の8割を超えました。残り \(Yen.plain(usage.remaining))", systemImage: "exclamationmark.triangle")
+                Label("予算の8割を超えました。残り \(Amount.plain(usage.remaining))", systemImage: "exclamationmark.triangle")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.warnAmount)
             case .over:
-                Label("予算を \(Yen.plain(-usage.remaining)) 超えています", systemImage: "exclamationmark.triangle.fill")
+                Label("予算を \(Amount.plain(-usage.remaining)) 超えています", systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.warnAmount)
             }
@@ -233,13 +233,13 @@ struct StatsScreen: View {
             } else {
                 Chart {
                     ForEach(series) { item in
-                        BarMark(x: .value("月", "\(item.month)月"), y: .value("合計", item.total))
+                        BarMark(x: .value("月", DateText.monthOnly(year: item.year, month: item.month)), y: .value("合計", item.total))
                             .foregroundStyle(item.total >= 0 ? Color.plusAmount : Color.minusAmount)
                             .annotation(position: item.total >= 0 ? .top : .bottom) {
-                                Text(verbatim: Yen.signed(item.total, unit: false)).font(.caption2).monospacedDigit()
+                                Text(verbatim: Amount.signed(item.total, unit: false)).font(.caption2).monospacedDigit()
                             }
-                            .accessibilityLabel(Text(verbatim: "\(item.year)年\(item.month)月"))
-                            .accessibilityValue(Text(verbatim: Yen.signed(item.total)))
+                            .accessibilityLabel(Text(verbatim: DateText.month(year: item.year, month: item.month)))
+                            .accessibilityValue(Text(verbatim: Amount.signed(item.total)))
                     }
                     RuleMark(y: .value("0", 0)).foregroundStyle(Color.secondary.opacity(0.5))
                 }

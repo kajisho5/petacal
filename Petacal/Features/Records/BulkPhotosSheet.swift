@@ -53,7 +53,7 @@ struct BulkPhotosSheet: View {
                     Section("できる記録（\(groups.count)日分）") {
                         ForEach(groups, id: \.day) { group in
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(verbatim: "\(store.heading(group.day, today: nil))・\(group.indices.count)枚")
+                                Text("\(store.heading(group.day, today: nil))・\(group.indices.count)枚")
                                     .font(.subheadline.weight(.semibold))
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 6) {

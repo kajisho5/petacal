@@ -36,7 +36,7 @@ struct QuickAddSheet: View {
     }
 
     private var parsed: QuickAddParser.Result {
-        QuickAddParser.parse(text, now: Date(), calendar: store.calendar)
+        QuickAddParser.parse(text, now: Date(), calendar: store.calendar, monthFirst: EnglishDates.monthFirst(for: .current))
     }
 
     private var title: String {

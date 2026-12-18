@@ -84,7 +84,7 @@ struct ColorPickerView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: preset.name))
+        .accessibilityLabel(Text(verbatim: ColorPalette.name(of: preset, locale: .current)))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

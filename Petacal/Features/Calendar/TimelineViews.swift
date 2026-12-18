@@ -155,7 +155,7 @@ struct TimelineScreen: View {
     }
 
     private func weekdaySymbol(_ day: DayKey) -> String {
-        day.weekday(calendar: store.calendar).map { DayKey.weekdaySymbolsJa[$0 - 1] } ?? ""
+        day.weekday(calendar: store.calendar).map { DateText.weekday($0, calendar: store.calendar) } ?? ""
     }
 }
 

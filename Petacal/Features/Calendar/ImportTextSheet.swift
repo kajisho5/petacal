@@ -257,7 +257,8 @@ struct ImportTextSheet: View {
         editing = false
         stopRefining()
         refinedCount = 0
-        found = TextEventExtractor.extractDetailed(text, now: Date(), calendar: store.calendar)
+        found = TextEventExtractor.extractDetailed(text, now: Date(), calendar: store.calendar,
+                                                   monthFirst: EnglishDates.monthFirst(for: .current))
             .map { Candidate(title: $0.event.title, event: $0.event, sentence: $0.sentence, plainTitle: $0.event.title) }
         searched = true
         refine()
@@ -319,10 +320,16 @@ struct ImportTextSheet: View {
 
     private func whenText(_ event: ExtractedEvent) -> String {
         let day = store.heading(event.day, today: nil)
-        guard let start = event.start else { return "\(day) 終日" }
-        func clock(_ time: QuickAddParser.Time) -> String { String(format: "%d:%02d", time.hour, time.minute) }
+        guard let start = event.start else { return day + " " + String(localized: "終日") }
+        func clock(_ time: QuickAddParser.Time) -> String {
+            guard !DateText.isJapanese, let base = event.day.date(calendar: store.calendar),
+                  let date = store.calendar.date(byAdding: .minute, value: time.minutes, to: base) else {
+                return String(format: "%d:%02d", time.hour, time.minute)
+            }
+            return DateText.clock(date, calendar: store.calendar)
+        }
         let end = event.end ?? QuickAddParser.Time(hour: min(start.hour + 1, 24), minute: start.hour >= 23 ? 0 : start.minute)
-        return "\(day) \(clock(start))〜\(clock(end))"
+        return day + " " + clock(start) + DateText.rangeMark + clock(end)
     }
 
     private func addChosen() {

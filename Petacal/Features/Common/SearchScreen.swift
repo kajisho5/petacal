@@ -97,6 +97,6 @@ struct SearchScreen: View {
 
     private func dayText(_ date: Date) -> String {
         let key = DayKey(date: date, calendar: store.calendar)
-        return "\(key.year)年" + store.heading(key, today: nil)
+        return DateText.day(key, weekday: true, year: true, calendar: store.calendar)
     }
 }

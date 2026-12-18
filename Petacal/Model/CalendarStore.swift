@@ -371,20 +371,16 @@ extension CalendarStore {
 
     func timeText(_ item: EventItem) -> String {
         if item.isAllDay { return String(localized: "終日") }
-        return "\(clock(item.start))〜\(clock(item.end))"
+        return clock(item.start) + DateText.rangeMark + clock(item.end)
     }
 
     func clock(_ date: Date) -> String {
-        let c = calendar.dateComponents([.hour, .minute], from: date)
-        return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
+        DateText.clock(date, calendar: calendar)
     }
 
     func heading(_ day: DayKey, today: DayKey?) -> String {
-        var text = "\(day.month)月\(day.day)日"
-        if let weekday = day.weekday(calendar: calendar) {
-            text += "（\(DayKey.weekdaySymbolsJa[weekday - 1])）"
-        }
-        if day == today { text += "・今日" }
+        var text = DateText.day(day, weekday: true, calendar: calendar)
+        if day == today { text += String(localized: "・今日") }
         return text
     }
 }

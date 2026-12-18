@@ -8,6 +8,7 @@ struct SettingsScreen: View {
     @Environment(\.openURL) private var openURL
     @State private var lockUnavailable = false
     @AppStorage("budget.oshi") private var oshiBudget = 0
+    @AppStorage(Amount.currencyKey) private var currency = Money.defaultCurrency(for: .current)
     @AppStorage(BudgetNotifier.enabledKey) private var budgetNotify = false
     @State private var notifyDenied = false
 
@@ -38,6 +39,9 @@ struct SettingsScreen: View {
                 NavigationLink("表示するカレンダー") { VisibleCalendarsScreen() }
                 NavigationLink("カレンダーの表示") { PatternSettingsScreen() }
                 NavigationLink("色分け") { ColorSettingsScreen() }
+                NavigationLink { CurrencySettingsScreen() } label: {
+                    LabeledContent("通貨") { Text(verbatim: currency) }
+                }
             }
             Section {
                 Toggle("記録をロック", isOn: Binding(
@@ -60,7 +64,7 @@ struct SettingsScreen: View {
                             .numberPad()
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 120)
-                        Text("円").foregroundStyle(.secondary)
+                        Text(verbatim: Amount.unitLabel).foregroundStyle(.secondary)
                     }
                 }
                 if oshiBudget > 0 {
@@ -194,7 +198,7 @@ struct ColorSettingsScreen: View {
             Section {
                 ForEach(RecordKind.allCases, id: \.self) { kind in
                     row(color: colors.color(for: kind, scheme: scheme), title: kind.label, detail: "",
-                        value: colors.preset(for: kind).name) {
+                        value: ColorPalette.name(of: colors.preset(for: kind), locale: .current)) {
                         editing = .kind(kind)
                     }
                 }

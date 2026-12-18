@@ -3,7 +3,7 @@ import Foundation
 /// Settings that follow the person to their other devices through iCloud (key-value storage).
 /// Only what means the same everywhere: calendar ids, for example, differ per device and stay local.
 final class SettingsSync {
-    static let keys = ["calendar.pattern", "budget.oshi", "colors.kind"]
+    static let keys = ["calendar.pattern", "budget.oshi", "colors.kind", "money.currency"]
     /// Off until the iCloud capability is in the app (the container needs registering on Apple's site first).
     static let isEnabled = false
 

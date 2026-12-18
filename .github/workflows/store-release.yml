@@ -25,6 +25,9 @@ on:
       contact_email:
         description: "審査の連絡先：メール"
         required: false
+      video_url:
+        description: "審査用の画面収録のリンク（審査メモに入れる。store/review-notes.md）"
+        required: false
 
 permissions:
   contents: read
@@ -47,4 +50,5 @@ jobs:
           REVIEW_CONTACT_LAST: ${{ inputs.contact_last }}
           REVIEW_CONTACT_PHONE: ${{ inputs.contact_phone }}
           REVIEW_CONTACT_EMAIL: ${{ inputs.contact_email }}
+          REVIEW_VIDEO_URL: ${{ inputs.video_url }}
         run: python3 tools/asc_release.py "$MODE"

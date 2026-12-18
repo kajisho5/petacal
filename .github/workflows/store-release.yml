@@ -1,4 +1,4 @@
-# Gets the iPhone/iPad version ready for App Review and submits it (tools/asc_release.py).
+# Gets the iPhone/iPad or Mac version ready for App Review and submits it (tools/asc_release.py).
 #   check  = read only / apply = set everything the API can set / submit = send to App Review
 # Release type is MANUAL: an approved version goes on sale only when the owner presses the button.
 # The App Store Connect key comes from runway's sync-secrets (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64).
@@ -13,6 +13,14 @@ on:
         type: choice
         options: [check, apply, submit]
         default: check
+      platform:
+        description: "IOS（iPhone／iPad）か MAC_OS（Mac）"
+        type: choice
+        options: [IOS, MAC_OS]
+        default: IOS
+      version:
+        description: "バージョン（空なら 1.0）"
+        required: false
       contact_first:
         description: "審査の連絡先：名"
         required: false
@@ -46,6 +54,8 @@ jobs:
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           BUNDLE_ID: com.seventhwell.petacal
           MODE: ${{ inputs.mode }}
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
           REVIEW_CONTACT_FIRST: ${{ inputs.contact_first }}
           REVIEW_CONTACT_LAST: ${{ inputs.contact_last }}
           REVIEW_CONTACT_PHONE: ${{ inputs.contact_phone }}

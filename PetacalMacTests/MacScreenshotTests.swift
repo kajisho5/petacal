@@ -95,7 +95,10 @@ import Testing
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.contentViewController = controller
         window.setContentSize(size)
-        window.orderFrontRegardless()
+        // Key and active, as in real use: an inactive window draws the chosen sidebar row as a black
+        // bar in the picture, and its window buttons and segmented controls in gray.
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .milliseconds(1500))
         // The whole window (title bar and toolbar included) when it can be drawn, otherwise its contents.
         let target = window.contentView?.superview ?? controller.view

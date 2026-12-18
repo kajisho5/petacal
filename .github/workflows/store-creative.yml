@@ -11,6 +11,10 @@ on:
         type: choice
         options: [check, apply]
         default: check
+      version:
+        description: "提出の準備中のバージョンが無いときに作るバージョン"
+        required: false
+        default: "1.1"
 
 permissions:
   contents: read
@@ -30,4 +34,5 @@ jobs:
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           BUNDLE_ID: com.seventhwell.petacal
           MODE: ${{ inputs.mode }}
+          VERSION: ${{ inputs.version }}
         run: python3 tools/asc_creative.py "$MODE"

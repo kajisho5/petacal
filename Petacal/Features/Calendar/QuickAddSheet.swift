@@ -48,10 +48,10 @@ struct QuickAddSheet: View {
     private var hint: String? {
         let result = parsed
         guard !result.matched.isEmpty else { return nil }
-        let words = result.matched.joined()
+        let words = result.matched.joined(separator: DateText.isJapanese ? "" : " ")
         return result.title.isEmpty
-            ? "「\(words)」を日時として読み取りました。"
-            : "「\(words)」を日時として読み取りました。題名は「\(result.title)」になります。"
+            ? String(localized: "「\(words)」を日時として読み取りました。")
+            : String(localized: "「\(words)」を日時として読み取りました。題名は「\(result.title)」になります。")
     }
 
     private var draft: QuickDraft {

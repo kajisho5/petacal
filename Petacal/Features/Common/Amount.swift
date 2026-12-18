@@ -58,6 +58,13 @@ enum Amount {
             .replacingOccurrences(of: "．", with: "."), currency: currency)
     }
 
+    /// A stored amount in whole units for the charts' axes (5420 cents -> 54.2 dollars, 2400 yen -> 2400).
+    static func chartValue(_ value: Int) -> Double {
+        var scale = 1.0
+        for _ in 0..<Money.minorUnits(currency) { scale *= 10 }
+        return Double(value) / scale
+    }
+
     /// The budget is set in whole units (yen, dollars); the totals are in the smallest unit.
     static func fromWhole(_ value: Int) -> Int {
         var out = value

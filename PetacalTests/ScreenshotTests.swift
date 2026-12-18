@@ -194,7 +194,7 @@ import UIKit
 
     /// The free plan: the Pro screen and where the paid features are.
     @Test func freePlan() async throws {
-        try await render("paywall-light", style: .light, freePlan: true, view: AnyView(PaywallSheet(reason: "候補日をつくるのは Pro の機能です")))
+        try await render("paywall-light", style: .light, freePlan: true, view: AnyView(PaywallSheet(reason: String(localized: "候補日をつくるのは Pro の機能です"))))
         try await render("paywall-dark", style: .dark, freePlan: true, view: AnyView(PaywallSheet(reason: nil)))
         try await render("stats-free-light", style: .light, freePlan: true, view: AnyView(NavigationStack { StatsScreen() }))
         try await render("settings-free-dark", style: .dark, freePlan: true, view: AnyView(NavigationStack { SettingsScreen() }))

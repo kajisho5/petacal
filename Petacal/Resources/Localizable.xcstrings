@@ -599,6 +599,26 @@
         }
       }
     },
+    "「%@」を日時として読み取りました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read “%@” as the date and time."
+          }
+        }
+      }
+    },
+    "「%@」を日時として読み取りました。題名は「%@」になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read “%1$@” as the date and time. The title will be “%2$@”."
+          }
+        }
+      }
+    },
     "「18日 15時 打ち合わせ」「12/3 大掃除」のように、日付が入った文章を貼ってください。" : {
       "localizations" : {
         "en" : {

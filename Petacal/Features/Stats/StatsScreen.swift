@@ -142,13 +142,13 @@ struct StatsScreen: View {
                 .foregroundStyle(.secondary)
             Chart {
                 ForEach(series) { day in
-                    BarMark(x: .value("日", day.day), y: .value("その日の合計", day.total))
+                    BarMark(x: .value("日", day.day), y: .value("その日の合計", Amount.chartValue(day.total)))
                         .foregroundStyle(day.total >= 0 ? Color.plusAmount : Color.minusAmount)
                         .accessibilityLabel(Text(verbatim: DateText.dayOfMonth(day.day)))
                         .accessibilityValue(Text(verbatim: Amount.signed(day.total)))
                 }
                 ForEach(series) { day in
-                    LineMark(x: .value("日", day.day), y: .value("積み上げ", day.cumulative))
+                    LineMark(x: .value("日", day.day), y: .value("積み上げ", Amount.chartValue(day.cumulative)))
                         .foregroundStyle(Color.primary)
                         .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
                         .accessibilityHidden(true)
@@ -181,7 +181,7 @@ struct StatsScreen: View {
             Text("種目ごとの合計").font(.headline)
             Chart {
                 ForEach(rows, id: \.name) { row in
-                    BarMark(x: .value("合計", row.total), y: .value("種目", row.name))
+                    BarMark(x: .value("合計", Amount.chartValue(row.total)), y: .value("種目", row.name))
                         .foregroundStyle(row.total >= 0 ? Color.plusAmount : Color.minusAmount)
                         .annotation(position: row.total >= 0 ? .trailing : .leading) {
                             Text(verbatim: Amount.signed(row.total, unit: false)).font(.caption2).monospacedDigit()
@@ -233,7 +233,7 @@ struct StatsScreen: View {
             } else {
                 Chart {
                     ForEach(series) { item in
-                        BarMark(x: .value("月", DateText.monthOnly(year: item.year, month: item.month)), y: .value("合計", item.total))
+                        BarMark(x: .value("月", DateText.monthOnly(year: item.year, month: item.month)), y: .value("合計", Amount.chartValue(item.total)))
                             .foregroundStyle(item.total >= 0 ? Color.plusAmount : Color.minusAmount)
                             .annotation(position: item.total >= 0 ? .top : .bottom) {
                                 Text(verbatim: Amount.signed(item.total, unit: false)).font(.caption2).monospacedDigit()

@@ -78,7 +78,7 @@ struct RecordEditor: View {
             _title = State(initialValue: record.title)
             _category = State(initialValue: record.category)
             _isPlus = State(initialValue: (record.amount ?? -1) > 0)
-            _amountText = State(initialValue: record.amount.map { String($0.magnitude) } ?? "")
+            _amountText = State(initialValue: record.amount.map { Amount.fieldText($0) } ?? "")
             _memo = State(initialValue: record.memo)
             _photos = State(initialValue: record.sortedPhotos.map(\.data))
         }
@@ -91,9 +91,7 @@ struct RecordEditor: View {
 
     /// The signed amount, or nil when the field is empty or the kind has no amount.
     private var amount: Int? {
-        // Full-width digits (pasted text) count too.
-        let digits = JapaneseDateParser.normalize(amountText).filter { $0.isASCII && $0.isNumber }
-        guard kind != .free, let value = Int(digits), value > 0 else { return nil }
+        guard kind != .free, let value = Amount.parse(amountText), value > 0 else { return nil }
         return (kind == .balance && isPlus) ? value : -value
     }
 
@@ -146,10 +144,10 @@ struct RecordEditor: View {
                                 .accessibilityLabel(Text("金額の向き"))
                             }
                             TextField(kind == .oshi ? "使った金額" : "金額", text: $amountText)
-                                .numberPad()
+                                .amountPad(decimals: Amount.hasDecimals)
                                 .multilineTextAlignment(.trailing)
                                 .focused($amountFocused)
-                            Text("円").foregroundStyle(.secondary)
+                            Text(verbatim: Amount.unitLabel).foregroundStyle(.secondary)
                         }
                     }
                 } footer: {
@@ -322,7 +320,8 @@ struct RecordEditor: View {
         isReading = true
         readNothing = false
         let text = await TextRecognizer.recognize(data)
-        let draft = ReceiptReader.read(text, now: Date(), calendar: .current)
+        let draft = ReceiptReader.read(text, now: Date(), calendar: .current, currency: Amount.currency,
+                                       monthFirst: EnglishDates.monthFirst(for: .current))
         // The title and the 種目 from the on-device model, only for fields still empty
         // (one of the free plan's monthly AI reads).
         var suggestion: RecordAIReply?
@@ -336,7 +335,7 @@ struct RecordEditor: View {
             return
         }
         var note = ReadNote(amountText: amountText, isPlus: isPlus, day: day, title: title, category: category)
-        if let amount = draft.amount { amountText = String(amount) }
+        if let amount = draft.amount { amountText = Amount.fieldText(amount) }
         if let plus = draft.isPlus, kind == .balance { isPlus = plus }
         if let found = draft.day?.date(calendar: .current) { day = found }
         if let suggested = suggestion?.title, title.isEmpty {

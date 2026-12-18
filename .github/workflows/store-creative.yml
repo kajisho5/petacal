@@ -1,0 +1,33 @@
+# Puts the App Store header and search results images in place (tools/asc_creative.py).
+#   check = read only / apply = upload store/creative/<locale>/header.png and search.png and place them
+# The App Store Connect key comes from runway's sync-secrets (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64).
+name: store-creative
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check / apply"
+        type: choice
+        options: [check, apply]
+        default: check
+
+permissions:
+  contents: read
+
+jobs:
+  creative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install the JWT library
+        run: pip install --quiet "pyjwt[crypto]"
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          BUNDLE_ID: com.seventhwell.petacal
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/asc_creative.py "$MODE"

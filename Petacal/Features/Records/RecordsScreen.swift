@@ -169,7 +169,7 @@ struct RecordDetailPane: View {
                             .buttonStyle(.bordered)
                     }
                     if let amount = record.countedAmount {
-                        Text(verbatim: Yen.signed(amount))
+                        Text(verbatim: Amount.signed(amount))
                             .font(.largeTitle.weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(Color.amount(amount))
@@ -218,7 +218,7 @@ struct RecordRow: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if let amount = record.countedAmount {
-                    Text(verbatim: Yen.signed(amount))
+                    Text(verbatim: Amount.signed(amount))
                         .font(.body.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Color.amount(amount))
@@ -246,7 +246,7 @@ struct RecordRow: View {
             }
             Spacer(minLength: 8)
             if let amount = record.countedAmount {
-                Text(verbatim: Yen.signed(amount))
+                Text(verbatim: Amount.signed(amount))
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Color.amount(amount))

@@ -75,18 +75,35 @@ public enum SlotFinder {
         return result
     }
 
-    /// "11/17（火） 10:00〜11:00"
-    public static func line(for slot: TimeRange, calendar: Calendar) -> String {
+    /// "11/17（火） 10:00〜11:00". On a device that is not in Japanese, the locale's own short date and
+    /// times ("Tue, Nov 17, 10:00 AM – 11:00 AM").
+    public static func line(for slot: TimeRange, calendar: Calendar, locale: Locale = Locale(identifier: "ja_JP")) -> String {
+        if locale.language.languageCode?.identifier != "ja" {
+            let date = DateFormatter()
+            date.calendar = calendar
+            date.timeZone = calendar.timeZone
+            date.locale = locale
+            date.setLocalizedDateFormatFromTemplate("EEEMMMd")
+            let time = DateFormatter()
+            time.calendar = calendar
+            time.timeZone = calendar.timeZone
+            time.locale = locale
+            time.setLocalizedDateFormatFromTemplate("jmm")
+            return "\(date.string(from: slot.start)), \(time.string(from: slot.start)) – \(time.string(from: slot.end))"
+        }
         let s = calendar.dateComponents([.month, .day, .weekday, .hour, .minute], from: slot.start)
         let e = calendar.dateComponents([.hour, .minute], from: slot.end)
         let weekday = DayKey.weekdaySymbolsJa[((s.weekday ?? 1) - 1) % 7]
         return "\(s.month ?? 1)/\(s.day ?? 1)（\(weekday)） \(clock(s.hour, s.minute))〜\(clock(e.hour, e.minute))"
     }
 
-    public static func message(for slots: [TimeRange], calendar: Calendar) -> String {
-        var lines = ["以下の日程はいかがでしょうか。"]
-        lines.append(contentsOf: slots.map { "・" + line(for: $0, calendar: calendar) })
-        lines.append("ご都合をお知らせください。")
+    /// The message to send. Written in the device's language (Japanese, otherwise English): it goes
+    /// to someone else, so it is a fixed polite text rather than a translation done on the screen.
+    public static func message(for slots: [TimeRange], calendar: Calendar, locale: Locale = Locale(identifier: "ja_JP")) -> String {
+        let japanese = locale.language.languageCode?.identifier == "ja"
+        var lines = [japanese ? "以下の日程はいかがでしょうか。" : "Would any of these times work for you?"]
+        lines.append(contentsOf: slots.map { (japanese ? "・" : "• ") + line(for: $0, calendar: calendar, locale: locale) })
+        lines.append(japanese ? "ご都合をお知らせください。" : "Let me know which suits you best.")
         return lines.joined(separator: "\n")
     }
 

@@ -1,6 +1,7 @@
 import Foundation
 
-/// Finds dates and times written in Japanese text ("18日(水)15時から", "11/25 19:00", "明日の午後3時半").
+/// Finds dates and times written in Japanese text ("18日(水)15時から", "11/25 19:00", "明日の午後3時半"),
+/// and in English text ("Fri, Dec 20 at 3pm", "tomorrow 10:30 a.m.", "12/20/2026").
 /// This is plain pattern matching, not AI: it gives the on-device model a head start, and it is the
 /// fallback on devices without Apple Intelligence.
 public enum JapaneseDateParser {
@@ -34,7 +35,9 @@ public enum JapaneseDateParser {
         return String(out)
     }
 
-    public static func parse(_ rawText: String, now: Date, calendar: Calendar) -> [Moment] {
+    /// - monthFirst: how to read "12/20" and "12/20/2026" (false: day/month, as in the UK). Japanese
+    ///   dates with 月 and 日 do not depend on it. `EnglishDates.monthFirst(for:)` gives the locale's order.
+    public static func parse(_ rawText: String, now: Date, calendar: Calendar, monthFirst: Bool = true) -> [Moment] {
         let text = normalize(rawText)
         let ns = NSString(string: text)
         let today = DayKey(date: now, calendar: calendar)
@@ -49,7 +52,7 @@ public enum JapaneseDateParser {
             return r.location == NSNotFound ? nil : Int(ns.substring(with: r))
         }
         func each(_ pattern: String, _ body: (NSTextCheckingResult) -> DayKey?) {
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return }
             for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) where !taken(match.range) {
                 if let day = body(match), day.date(calendar: calendar) != nil {
                     hits.append(Hit(range: match.range, day: day))
@@ -67,13 +70,42 @@ public enum JapaneseDateParser {
             guard let y = number(m, 1), let mo = number(m, 2), let d = number(m, 3), (1...12).contains(mo) else { return nil }
             return DayKey(year: y, month: mo, day: d)
         }
+        // 12/20/2026, 20/12/26 (English, year last)
+        each(#"(?<![\d/.])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])"#) { m in
+            guard let a = number(m, 1), let b = number(m, 2), var y = number(m, 3) else { return nil }
+            if y < 100 { y += 2000 }
+            let (mo, d) = monthFirst ? (a, b) : (b, a)
+            return (1...12).contains(mo) ? DayKey(year: y, month: mo, day: d) : nil
+        }
+        // 16.12.2026 (dots with the year last are day.month.year, as in Germany)
+        each(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.])"#) { m in
+            guard let d = number(m, 1), let mo = number(m, 2), let y = number(m, 3), (1...12).contains(mo) else { return nil }
+            return DayKey(year: y, month: mo, day: d)
+        }
+        // English month names: "Fri, Dec 20", "December 20th, 2026", "20 Dec", "the 20th of December"
+        let w = EnglishDates.weekdayAny, mon = EnglishDates.month, ord = EnglishDates.ordinal
+        each(#"\b(?:\#(w),?\s+)?\#(mon)\s+(\d{1,2})\#(ord)\b(?:,?\s+(\d{4})\b)?"#) { m in
+            guard let mo = EnglishDates.monthNumber(ns.substring(with: m.range(at: 1))), let d = number(m, 2) else { return nil }
+            if let y = number(m, 3) { return DayKey(year: y, month: mo, day: d) }
+            return resolve(month: mo, day: d, today: today, calendar: calendar)
+        }
+        each(#"\b(?:\#(w),?\s+)?(?:the\s+)?(\d{1,2})\#(ord)\s+(?:of\s+)?\#(mon)(?![a-z])(?:,?\s+(\d{4})\b)?"#) { m in
+            guard let d = number(m, 1), let mo = EnglishDates.monthNumber(ns.substring(with: m.range(at: 2))) else { return nil }
+            if let y = number(m, 3) { return DayKey(year: y, month: mo, day: d) }
+            return resolve(month: mo, day: d, today: today, calendar: calendar)
+        }
         // 11月18日 / 11/18 (no year: this year, or next year when that is more than a month ago)
         let monthDay: (NSTextCheckingResult) -> DayKey? = { m in
             guard let mo = number(m, 1), let d = number(m, 2), (1...12).contains(mo) else { return nil }
             return resolve(month: mo, day: d, today: today, calendar: calendar)
         }
         each(#"(\d{1,2})月\s*(\d{1,2})日"#, monthDay)
-        each(#"(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d/])"#, monthDay)
+        each(#"(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d/])"#) { m in
+            guard let a = number(m, 1), let b = number(m, 2) else { return nil }
+            let (mo, d) = monthFirst ? (a, b) : (b, a)
+            guard (1...12).contains(mo) else { return nil }
+            return resolve(month: mo, day: d, today: today, calendar: calendar)
+        }
         // 18日 (day only: this month when it is today or later, otherwise next month)
         each(#"(?<![\d月])(\d{1,2})日(?!間)"#) { m in
             guard let d = number(m, 1), (1...31).contains(d) else { return nil }
@@ -85,6 +117,23 @@ public enum JapaneseDateParser {
                 if candidate.date(calendar: calendar) != nil { return candidate }
             }
             return nil
+        }
+        // tomorrow / today, "next Friday", "Friday"
+        for (word, offset) in EnglishDates.relative {
+            each(#"\b"# + word.replacingOccurrences(of: " ", with: #"\s+"#) + #"\b"#) { _ in
+                calendar.date(byAdding: .day, value: offset, to: now).map { DayKey(date: $0, calendar: calendar) }
+            }
+        }
+        each(#"\b(next\s+|this\s+)?(?:\#(w))(?![a-z])"#) { m in
+            let words = ns.substring(with: m.range).lowercased()
+            let next = m.range(at: 1).location != NSNotFound && words.hasPrefix("next")
+            let bare = m.range(at: 1).location == NSNotFound
+            let name = words.split(separator: " ").last.map(String.init) ?? words
+            // Alone, only spellings that are not also ordinary words ("sat", "sun", "wed").
+            if bare, (try? NSRegularExpression(pattern: "^" + EnglishDates.weekdayAlone + "$", options: .caseInsensitive))?
+                .firstMatch(in: name, range: NSRange(location: 0, length: (name as NSString).length)) == nil { return nil }
+            guard let weekday = EnglishDates.weekdayNumber(name) else { return nil }
+            return EnglishDates.upcoming(weekday: weekday, from: today, strictlyAfter: next, calendar: calendar)
         }
         // 今日 / 明日 / 明後日
         for (word, offset) in [("明後日", 2), ("あさって", 2), ("明日", 1), ("あした", 1), ("今日", 0), ("本日", 0)] {
@@ -112,7 +161,7 @@ public enum JapaneseDateParser {
         return daysAgo > 31 ? DayKey(year: today.year + 1, month: month, day: day) : thisYear
     }
 
-    /// The first time of day in the text: "15時", "15時30分", "午後3時半", "19:00".
+    /// The first time of day in the text: "15時", "15時30分", "午後3時半", "19:00", "3pm", "10:30 a.m.".
     static func firstTime(in text: String) -> (hour: Int, minute: Int)? {
         let ns = NSString(string: text)
         let all = NSRange(location: 0, length: ns.length)
@@ -131,6 +180,11 @@ public enum JapaneseDateParser {
                 if m.range(at: 4).location != NSNotFound { minute = 30 }
                 consider(m.range.location, hour, minute)
             }
+        }
+        // English first: "3:30pm" also matches the plain "3:30" below at the same place, and the
+        // earlier one wins a tie.
+        if let english = EnglishDates.firstTime(in: text) {
+            consider(english.location, english.hour, english.minute)
         }
         if let regex = try? NSRegularExpression(pattern: #"(?<!\d)(\d{1,2}):(\d{2})(?!\d)"#) {
             for m in regex.matches(in: text, range: all) {

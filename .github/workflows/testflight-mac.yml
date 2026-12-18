@@ -1,8 +1,14 @@
 # Mac 版を TestFlight に送る（kajisho5/runway の共通ワークフロー、platform: macos）
+# 入力 ref にコミットを入れると、そのコミットのコードでビルドする（例：iPhone 版 1.0 と同じ e4d3270 で Mac 版 1.0 をつくる）。
 name: testflight-mac
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "ビルドするコミット（空なら、このワークフローを動かしたブランチ）"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -15,7 +21,11 @@ jobs:
       project: Petacal.xcodeproj
       scheme: PetacalMac
       platform: macos
-      pre_build: brew install xcodegen && xcodegen generate
+      pre_build: |
+        if [ -n "${{ inputs.ref }}" ]; then
+          git fetch --depth 1 origin "${{ inputs.ref }}" && git checkout --force FETCH_HEAD && git log -1 --oneline
+        fi
+        brew install xcodegen && xcodegen generate
       xcode: "27.1"
       runner: xcode-27
     secrets: inherit

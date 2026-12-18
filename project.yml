@@ -192,6 +192,9 @@ schemes:
     test:
       config: Debug
       gatherCoverageData: false
+      # Japanese by default (the simulator starts in English); the English pictures pass -testLanguage en.
+      language: ja
+      region: JP
       targets:
         - PetacalTests
         - package: PetaCore/PetaCoreTests
@@ -205,5 +208,7 @@ schemes:
     test:
       config: Debug
       gatherCoverageData: false
+      language: ja
+      region: JP
       targets:
         - PetacalMacTests

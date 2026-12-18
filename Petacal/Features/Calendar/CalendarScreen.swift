@@ -104,13 +104,11 @@ struct CalendarScreen: View {
 
     private var title: String {
         switch mode {
-        case .month: return "\(focus.year)年\(focus.month)月"
+        case .month: return DateText.month(year: focus.year, month: focus.month, calendar: calendar)
         case .week:
             let week = focus.week(calendar: calendar)
             guard let first = week.first, let last = week.last else { return "" }
-            return first.month == last.month
-                ? "\(first.month)月\(first.day)日〜\(last.day)日"
-                : "\(first.month)月\(first.day)日〜\(last.month)月\(last.day)日"
+            return DateText.week(from: first, to: last, calendar: calendar)
         case .day: return store.heading(focus, today: nil)   // short, so it fits beside the buttons
         }
     }
@@ -569,11 +567,11 @@ private struct MonthTotalsLine: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 if stats.plusCount + stats.minusCount > 0 {
-                    Text(verbatim: String(localized: "収支") + " " + Yen.signed(stats.balanceTotal))
+                    Text(verbatim: String(localized: "収支") + " " + Amount.signed(stats.balanceTotal))
                         .foregroundStyle(Color.amount(stats.balanceTotal))
                 }
                 if stats.oshiSpent > 0 {
-                    Text(verbatim: String(localized: "推し活・趣味") + " " + Yen.plain(stats.oshiSpent))
+                    Text(verbatim: String(localized: "推し活・趣味") + " " + Amount.plain(stats.oshiSpent))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -584,8 +582,8 @@ private struct MonthTotalsLine: View {
             .padding(.bottom, 6)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(verbatim: String(localized: "今月の合計") + " "
-                + String(localized: "収支") + " " + Yen.signed(stats.balanceTotal) + " "
-                + String(localized: "推し活・趣味") + " " + Yen.plain(stats.oshiSpent)))
+                + String(localized: "収支") + " " + Amount.signed(stats.balanceTotal) + " "
+                + String(localized: "推し活・趣味") + " " + Amount.plain(stats.oshiSpent)))
         }
     }
 }

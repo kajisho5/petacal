@@ -97,17 +97,26 @@ struct PaywallSheet: View {
 
     private var plans: some View {
         VStack(spacing: 10) {
-            plan(EntitlementStore.yearly, title: "年額プラン", detail: "最初の1週間無料・2か月分お得", unit: "年")
-            plan(EntitlementStore.monthly, title: "月額プラン", detail: "最初の1週間無料", unit: "月")
-            plan(EntitlementStore.lifetime, title: "買い切り", detail: "1回の支払いでずっと使えます（お試しなし）", unit: nil)
+            plan(EntitlementStore.yearly, title: "年額プラン", detail: "最初の1週間無料・2か月分お得")
+            plan(EntitlementStore.monthly, title: "月額プラン", detail: "最初の1週間無料")
+            plan(EntitlementStore.lifetime, title: "買い切り", detail: "1回の支払いでずっと使えます（お試しなし）")
             Text("価格はすべて税込").font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
-    private func plan(_ id: String, title: LocalizedStringKey, detail: LocalizedStringKey, unit: String?) -> some View {
+    /// "¥4,800／年" / "$29.99/year"; the lifetime purchase has no period.
+    private func pricePerPeriod(_ id: String, _ price: String) -> String {
+        switch id {
+        case EntitlementStore.yearly: String(localized: "paywall.price.year", defaultValue: "\(price)／年")
+        case EntitlementStore.monthly: String(localized: "paywall.price.month", defaultValue: "\(price)／月")
+        default: price
+        }
+    }
+
+    private func plan(_ id: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         let isOn = chosen == id
-        let price = store.products[id].map { $0.displayPrice + (unit.map { "／\($0)" } ?? "") }
+        let price = store.products[id].map { pricePerPeriod(id, $0.displayPrice) }
         return Button { chosen = id } label: {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
@@ -177,8 +186,8 @@ struct PaywallSheet: View {
                 ? String(localized: "買い切りを買ったあとも、サブスクリプションは自動では止まりません。「設定」→ 名前 →「サブスクリプション」から解約してください。")
                 : String(localized: "1回だけの支払いです。自動更新はありません。")
         }
-        let unit = chosen == EntitlementStore.yearly ? String(localized: "年") : String(localized: "月")
-        return String(localized: "無料期間が終わると \(product.displayPrice)／\(unit)で自動更新されます。解約は「設定」→ 名前 →「サブスクリプション」からいつでも。")
+        let perPeriod = pricePerPeriod(chosen, product.displayPrice)
+        return String(localized: "無料期間が終わると \(perPeriod)で自動更新されます。解約は「設定」→ 名前 →「サブスクリプション」からいつでも。")
     }
 }
 

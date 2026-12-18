@@ -29,7 +29,7 @@ enum BudgetNotifier {
         let stats = StatsCalculator.monthStats(month.map { RecordAmount(kind: $0.kind, category: $0.category, amount: $0.amount) })
         let key = sentKey(MonthlyQuota.key(for: now, calendar: calendar))
         let sent = defaults.string(forKey: key).flatMap(BudgetUsage.Level.init(rawValue:))
-        guard let level = BudgetAlert.toSend(BudgetUsage(limit: budget, spent: stats.oshiSpent), alreadySent: sent) else { return }
+        guard let level = BudgetAlert.toSend(BudgetUsage(limit: Amount.fromWhole(budget), spent: stats.oshiSpent), alreadySent: sent) else { return }
         defaults.set(level.rawValue, forKey: key)
 
         let content = UNMutableNotificationContent()

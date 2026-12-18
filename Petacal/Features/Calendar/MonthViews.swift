@@ -99,8 +99,8 @@ struct MonthCountView: View {
         .onTapGesture { onTap(day) }
         .onLongPressGesture(minimumDuration: 0.4) { onLongPress(day) }
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: "\(day.month)月\(day.day)日" + (day == today ? " 今日" : "")
-            + (count > 0 ? " 予定\(count)件" : " " + String(localized: "予定なし"))))
+        .accessibilityLabel(Text(verbatim: DateText.day(day) + (day == today ? " " + String(localized: "今日") : "")
+            + " " + (count > 0 ? String(localized: "予定\(count)件") : String(localized: "予定なし"))))
         .accessibilityAddTraits(day == selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { onTap(day) }
         .accessibilityAction(named: Text("予定を追加")) { onLongPress(day) }
@@ -113,7 +113,7 @@ struct WeekdayHeader: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
-                Text(verbatim: symbol)
+                Text(verbatim: DateText.weekday(japanese: symbol))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
@@ -175,7 +175,7 @@ private struct MonthWeekRow: View {
                 ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                     Group {
                         if let day, let amount = amounts[day] {
-                            Text(verbatim: Yen.signed(amount, unit: false))
+                            Text(verbatim: Amount.signed(amount, unit: false))
                                 .font(.caption2.weight(.semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Color.amount(amount))
@@ -216,14 +216,12 @@ private struct MonthWeekRow: View {
     }
 
     private func label(for day: DayKey) -> String {
-        var text = "\(day.month)月\(day.day)日"
-        if let weekday = day.weekday(calendar: store.calendar) {
-            text += " \(DayKey.weekdaySymbolsJa[weekday - 1])曜日"
-        }
-        if day == today { text += " 今日" }
+        var text = DateText.spokenDay(day, calendar: store.calendar)
+        if day == today { text += " " + String(localized: "今日") }
         let titles = store.events(on: day).map(\.title)
-        text += titles.isEmpty ? " " + String(localized: "予定なし") : " 予定\(titles.count)件 " + titles.prefix(3).joined(separator: "、")
-        if let amount = amounts[day] { text += " 収支 \(Yen.signed(amount))" }
+        text += " " + (titles.isEmpty ? String(localized: "予定なし")
+            : String(localized: "予定\(titles.count)件") + " " + titles.prefix(3).joined(separator: DateText.isJapanese ? "、" : ", "))
+        if let amount = amounts[day] { text += " " + String(localized: "収支") + " " + Amount.signed(amount) }
         return text
     }
 }
@@ -354,7 +352,7 @@ struct MonthCompactView: View {
         case .amount:
             VStack(spacing: 2) {
                 number
-                Text(verbatim: hasAmount ? Yen.signed(amount, unit: false) : " ")
+                Text(verbatim: hasAmount ? Amount.signed(amount, unit: false) : " ")
                     .font(.caption2.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Color.amount(amount))
@@ -396,10 +394,10 @@ struct MonthCompactView: View {
     private func cell(_ day: DayKey, records: [Record]) -> some View {
         let events = store.events(on: day)
         let traits: AccessibilityTraits = day == focus ? [.isButton, .isSelected] : [.isButton]
-        var label = "\(day.month)月\(day.day)日 予定\(events.count)件"
-        if !records.isEmpty { label += " 記録\(records.count)件" }
+        var label = DateText.day(day) + " " + String(localized: "予定\(events.count)件")
+        if !records.isEmpty { label += " " + String(localized: "記録\(records.count)件") }
         if records.contains(where: { $0.countedAmount != nil }) {
-            label += " " + Yen.signed(records.compactMap(\.countedAmount).reduce(0, +))
+            label += " " + Amount.signed(records.compactMap(\.countedAmount).reduce(0, +))
         }
         return face(day, records: records, events: events)
             .contentShape(Rectangle())

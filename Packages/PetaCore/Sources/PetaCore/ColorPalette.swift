@@ -60,6 +60,14 @@ public struct ColorPreset: Equatable, Sendable, Identifiable {
 public enum ColorPalette {
     public static let familyNames = ["赤", "オレンジ", "黄", "緑", "青緑", "青", "紫", "ピンク", "茶", "グレー"]
     public static let toneNames = ["あざやか", "明るい", "うすい", "こい", "くすみ"]
+    public static let familyNamesEnglish = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Brown", "Gray"]
+    public static let toneNamesEnglish = ["vivid", "light", "pale", "deep", "muted"]
+
+    /// "ピンク・あざやか" in Japanese, "Pink, vivid" otherwise (read aloud by VoiceOver).
+    public static func name(of preset: ColorPreset, locale: Locale) -> String {
+        if locale.language.languageCode?.identifier == "ja" { return preset.name }
+        return familyNamesEnglish[preset.family] + ", " + toneNamesEnglish[preset.tone]
+    }
 
     private static let families: [(hue: Double, strength: Double)] = [
         (355, 1.0), (25, 1.0), (46, 1.0), (135, 0.85), (176, 0.9),

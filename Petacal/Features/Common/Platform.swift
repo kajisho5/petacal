@@ -113,6 +113,15 @@ extension View {
         #endif
     }
 
+    /// The keyboard for an amount: digits only, or digits and a decimal point for currencies with cents.
+    func amountPad(decimals: Bool) -> some View {
+        #if os(macOS)
+        self
+        #else
+        keyboardType(decimals ? .decimalPad : .numberPad)
+        #endif
+    }
+
     /// Sheets on the Mac have no size of their own and their forms need the grouped look.
     func sheetSize() -> some View {
         #if os(macOS)

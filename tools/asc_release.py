@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Gets ペタカレ's iPhone/iPad version ready for App Review, and (mode "submit") submits it.
+"""Gets ペタカレ's iPhone/iPad or Mac version ready for App Review, and (mode "submit") submits it.
+
+Platform: env PLATFORM = IOS (default) or MAC_OS; version: env VERSION (default 1.0).
 
 Modes (first argument):
   check   read only: print what is set and what is missing
@@ -30,10 +32,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asc_products as asc  # noqa: E402  (the same key handling and HTTP helper)
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.0"
+PLATFORM = os.environ.get("PLATFORM", "").strip() or "IOS"
+VERSION = os.environ.get("VERSION", "").strip() or "1.0"
+MAC = PLATFORM == "MAC_OS"
 LOCALE = "ja"
 TERRITORY = "JPN"
-NOTES_FILE = ROOT / "store" / "review-notes.md"
+# The Mac notes have no screen recording link (there is no Mac to record on; see the file).
+NOTES_FILE = ROOT / "store" / ("review-notes-mac.md" if MAC else "review-notes.md")
 VIDEO_MARK = "{VIDEO_URL}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 REVIEWABLE = {"PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED"}
@@ -43,6 +48,8 @@ SCREENSHOT_SETS = {
     "iphone-dynamic-island-medium": "APP_IPHONE_61",
     "ipad-13": "APP_IPAD_PRO_3GEN_129",
 }
+if MAC:
+    SCREENSHOT_SETS = {"mac": "APP_DESKTOP"}
 # Every content question "none" / "no": a calendar and notebook for the person's own plans and records.
 # No web browsing, no messaging, no user-generated content shared with others, no ads, no gambling.
 AGE_RATING = {
@@ -197,14 +204,14 @@ def screenshots(localization_id):
                 asc.problems.append(f"screenshot {display} {s['attributes'].get('fileName')} {st.get('state')}")
 
 
-def ios_version(app):
-    versions = [v for v in asc.get_all(f"/v1/apps/{app['id']}/appStoreVersions", {"filter[platform]": "IOS"})
+def app_version(app):
+    versions = [v for v in asc.get_all(f"/v1/apps/{app['id']}/appStoreVersions", {"filter[platform]": PLATFORM})
                 if v["attributes"].get("versionString") == VERSION]
     if not versions:
-        sys.exit(f"::error::iPhone／iPad のバージョン {VERSION} が App Store Connect に無い")
+        sys.exit(f"::error::{PLATFORM} のバージョン {VERSION} が App Store Connect に無い")
     v = versions[0]
     state = v["attributes"].get("appStoreState") or v["attributes"].get("appVersionState")
-    say(f"■ バージョン {VERSION}（IOS）：{state}")
+    say(f"■ バージョン {VERSION}（{PLATFORM}）：{state}")
     return v, state
 
 
@@ -212,7 +219,7 @@ def notes_template():
     """The notes for App Review (store/review-notes.md, between the field markers)."""
     text = NOTES_FILE.read_text(encoding="utf-8")
     body = text.split("<!-- field:notes -->", 1)[1].split("<!-- /field -->", 1)[0].strip()
-    if VIDEO_MARK not in body:
+    if VIDEO_MARK not in body and not MAC:
         sys.exit(f"::error::store/review-notes.md のメモに {VIDEO_MARK} が無い")
     return body
 
@@ -222,6 +229,12 @@ def review_notes(detail):
     The link to the recording comes from the workflow input, not from the repository."""
     template = notes_template()
     current = detail["attributes"].get("notes") or ""
+    if VIDEO_MARK not in template:
+        say(f"  審査メモ（{len(template)} 文字）:")
+        if not patch("appStoreReviewDetails", detail["id"], {"notes": template}, f"  {NOTES_FILE.name} の文",
+                     current=detail["attributes"]) and WRITE:
+            asc.problems.append("review notes")
+        return
     url = os.environ.get("REVIEW_VIDEO_URL", "").strip()
     if url:
         if not url.startswith("https://") or any(c.isspace() for c in url):
@@ -243,6 +256,19 @@ def review_notes(detail):
         asc.problems.append("review notes")
 
 
+def contact_from_other_version(app, v):
+    """The App Review contact of another version of this app that has all of it (never printed)."""
+    keys = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")
+    for other in asc.get_all(f"/v1/apps/{app['id']}/appStoreVersions"):
+        if other["id"] == v["id"]:
+            continue
+        status, d = asc.call("GET", f"/v1/appStoreVersions/{other['id']}/appStoreReviewDetail", quiet=True)
+        attrs = (d.get("data") or {}).get("attributes") or {} if status == 200 else {}
+        if all(attrs.get(k) for k in keys):
+            return {k: attrs[k] for k in keys}
+    return None
+
+
 def prepare_version(app, v):
     patch("appStoreVersions", v["id"], {"releaseType": "MANUAL"}, "公開のしかた（手動：審査に通っても、公開ボタンを押すまで出ない）")
     contact = {k: os.environ.get(f"REVIEW_CONTACT_{e}", "").strip() for k, e in
@@ -254,13 +280,21 @@ def prepare_version(app, v):
         else:
             missing = [k for k, val in detail["data"]["attributes"].items() if k.startswith("contact") and not val]
             say(f"  審査の連絡先: {'そろっている' if not missing else '足りない ' + str(missing)}")
+            if missing:
+                copied = contact_from_other_version(app, v)
+                if copied:
+                    say("    ほかのバージョン（審査に出したもの）の連絡先を写す")
+                    patch("appStoreReviewDetails", detail["data"]["id"], dict(copied, demoAccountRequired=False),
+                          "  審査の連絡先", current=detail["data"]["attributes"])
+                else:
+                    asc.problems.append("review contact")
         review_notes(detail["data"])
     else:
         say(f"  審査の連絡先とメモ: 読めない（HTTP {status}）")
         asc.problems.append("appStoreReviewDetail")
     # The 1.0 build that finished processing, newest first.
     builds = asc.get_all("/v1/builds", {"filter[app]": app["id"], "filter[preReleaseVersion.version]": VERSION,
-                                       "filter[preReleaseVersion.platform]": "IOS", "filter[processingState]": "VALID",
+                                       "filter[preReleaseVersion.platform]": PLATFORM, "filter[processingState]": "VALID",
                                        "sort": "-uploadedDate"})
     status, current = asc.call("GET", f"/v1/appStoreVersions/{v['id']}/relationships/build", quiet=True)
     current_id = (current.get("data") or {}).get("id") if status == 200 else None
@@ -433,7 +467,7 @@ def submit(app, v, items):
             say(f"  別の下書き {d['id']} から {held} を外す: HTTP {status}")
     if not main:
         status, made = asc.call("POST", "/v1/reviewSubmissions", {"data": {
-            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "type": "reviewSubmissions", "attributes": {"platform": PLATFORM},
             "relationships": {"app": asc.rel("apps", app["id"])}}})
         if status not in (200, 201):
             return
@@ -466,7 +500,7 @@ def main():
              if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) in EDITABLE | {"PREPARE_FOR_SUBMISSION"}]
     if infos:
         app_level(app, infos[0])
-    v, state = ios_version(app)
+    v, state = app_version(app)
     if state in EDITABLE:
         prepare_version(app, v)
     items = purchases(app)

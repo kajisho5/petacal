@@ -9,6 +9,11 @@ import UIKit
 /// Draws the calendar with fictional events and saves PNGs, so the layout can be looked at after every CI run.
 /// The files go to the folder in PETACAL_SHOTS (default /tmp/petacal-shots).
 @Suite(.serialized) struct ScreenshotTests {
+    /// English sample data when the tests run in English (CI: xcodebuild -testLanguage en -testRegion US).
+    /// The amounts stay the same numbers: in dollars they are cents ($33.00 for 3300).
+    static var english: Bool { Locale.current.language.languageCode?.identifier != "ja" }
+    static func T(_ ja: String, _ en: String) -> String { english ? en : ja }
+
     private static let folder = URL(fileURLWithPath:
         ProcessInfo.processInfo.environment["PETACAL_SHOTS"] ?? "/tmp/petacal-shots")
 
@@ -31,25 +36,25 @@ import UIKit
             items.append(EventItem(id: "s\(items.count)|\(start.timeIntervalSince1970)", eventIdentifier: "s\(items.count)",
                                    title: title, start: start, end: end, isAllDay: hour == nil,
                                    calendarID: calendarName, calendarTitle: calendarName, calendarColor: color,
-                                   location: hour == nil ? nil : "みどり台ビル 3階"))
+                                   location: hour == nil ? nil : T("みどり台ビル 3階", "Greenhill Bldg, 3F")))
         }
-        add("展示会の設営と本番（そらまめホール）とても長い題名の予定", day: 1, days: 3, calendarName: "仕事", color: blue)
-        add("出張（みなと市）", day: 3, days: 2, calendarName: "仕事", color: blue)
-        add("ソラマメーズ遠征とライブ鑑賞の旅", day: 5, days: 4, calendarName: "プライベート", color: green)
-        add("架空の記念日", day: 0, calendarName: "家族", color: orange)
-        add("家族で買い出しと大掃除の相談", day: 6, calendarName: "家族", color: orange)
+        add(T("展示会の設営と本番（そらまめホール）とても長い題名の予定", "Expo setup and show day (Soramame Hall), a very long event title"), day: 1, days: 3, calendarName: T("仕事", "Work"), color: blue)
+        add(T("出張（みなと市）", "Business trip (Harbor City)"), day: 3, days: 2, calendarName: T("仕事", "Work"), color: blue)
+        add(T("ソラマメーズ遠征とライブ鑑賞の旅", "Soramames tour and concert trip"), day: 5, days: 4, calendarName: T("プライベート", "Personal"), color: green)
+        add(T("架空の記念日", "Fictional anniversary"), day: 0, calendarName: T("家族", "Family"), color: orange)
+        add(T("家族で買い出しと大掃除の相談", "Family shopping and cleaning plan"), day: 6, calendarName: T("家族", "Family"), color: orange)
         for index in 0..<6 {
-            add("同じ日の予定その\(index + 1) 題名が長い場合", day: 2, calendarName: index % 2 == 0 ? "仕事" : "家族",
+            add(T("同じ日の予定その\(index + 1) 題名が長い場合", "Same-day event \(index + 1) with a long title"), day: 2, calendarName: index % 2 == 0 ? T("仕事", "Work") : T("家族", "Family"),
                 color: index % 2 == 0 ? blue : orange)
         }
-        add("週次ミーティング", day: 3, hour: 10, calendarName: "仕事", color: blue)
-        add("そらまめ商店 打ち合わせ", day: 3, hour: 10.5, length: 1.5, calendarName: "仕事", color: blue)
-        add("資料の確認", day: 3, hour: 11, length: 0.5, calendarName: "仕事", color: blue)
-        add("歯医者", day: 4, hour: 9, length: 0.25, calendarName: "プライベート", color: green)
-        add("懇親会", day: 4, hour: 12, length: 2, calendarName: "プライベート", color: green)
-        add("企画レビュー", day: 1, hour: 13, length: 1, calendarName: "仕事", color: blue)
-        add("来月の計画", day: 10, hour: 9, calendarName: "仕事", color: blue)
-        add("実家へ帰省", day: -5, days: 3, calendarName: "家族", color: orange)
+        add(T("週次ミーティング", "Weekly meeting"), day: 3, hour: 10, calendarName: T("仕事", "Work"), color: blue)
+        add(T("そらまめ商店 打ち合わせ", "Meeting at Soramame Store"), day: 3, hour: 10.5, length: 1.5, calendarName: T("仕事", "Work"), color: blue)
+        add(T("資料の確認", "Review the slides"), day: 3, hour: 11, length: 0.5, calendarName: T("仕事", "Work"), color: blue)
+        add(T("歯医者", "Dentist"), day: 4, hour: 9, length: 0.25, calendarName: T("プライベート", "Personal"), color: green)
+        add(T("懇親会", "Team dinner"), day: 4, hour: 12, length: 2, calendarName: T("プライベート", "Personal"), color: green)
+        add(T("企画レビュー", "Plan review"), day: 1, hour: 13, length: 1, calendarName: T("仕事", "Work"), color: blue)
+        add(T("来月の計画", "Next month's plan"), day: 10, hour: 9, calendarName: T("仕事", "Work"), color: blue)
+        add(T("実家へ帰省", "Visit my parents"), day: -5, days: 3, calendarName: T("家族", "Family"), color: orange)
         return items
     }
 
@@ -65,17 +70,17 @@ import UIKit
             return calendar.date(byAdding: .day, value: offset, to: base)!
         }
         let samples: [Record] = [
-            Record(day: day(2), kind: .oshi, title: "ソラマメーズ 新譜を購入", category: "ライブ・音楽", amount: -3300),
-            Record(day: day(6), kind: .balance, title: "フリマの売り上げ", category: "副収入", amount: 3200),
-            Record(day: day(7), kind: .balance, title: "まとめ買い", category: "食費", amount: -2000),
-            Record(day: day(calendar.component(.day, from: today) - 1), kind: .balance, title: "ポイント還元",
-                   category: "副収入", amount: 5400),
-            Record(day: day(calendar.component(.day, from: today) - 1), kind: .free, title: "公園を散歩", memo: "紅葉がきれいだった"),
-            Record(day: day(13), kind: .balance, title: "家電の買い替え", category: "日用品", amount: -8800),
-            Record(day: day(18), kind: .oshi, title: "遠征の交通費", category: "ライブ・音楽", amount: -8800),
-            Record(day: day(4, monthsBack: 1), kind: .balance, title: "副業の入金", category: "副収入", amount: 12000),
-            Record(day: day(9, monthsBack: 1), kind: .balance, title: "食材", category: "食費", amount: -4300),
-            Record(day: day(3, monthsBack: 2), kind: .balance, title: "修理代", category: "日用品", amount: -6500),
+            Record(day: day(2), kind: .oshi, title: T("ソラマメーズ 新譜を購入", "Soramames new album"), category: T("ライブ・音楽", "Concerts"), amount: -3300),
+            Record(day: day(6), kind: .balance, title: T("フリマの売り上げ", "Flea market sales"), category: T("副収入", "Side income"), amount: 3200),
+            Record(day: day(7), kind: .balance, title: T("まとめ買い", "Bulk shopping"), category: T("食費", "Food"), amount: -2000),
+            Record(day: day(calendar.component(.day, from: today) - 1), kind: .balance, title: T("ポイント還元", "Points cashback"),
+                   category: T("副収入", "Side income"), amount: 5400),
+            Record(day: day(calendar.component(.day, from: today) - 1), kind: .free, title: T("公園を散歩", "Walk in the park"), memo: T("紅葉がきれいだった", "The autumn leaves were lovely")),
+            Record(day: day(13), kind: .balance, title: T("家電の買い替え", "New kitchen appliance"), category: T("日用品", "Household"), amount: -8800),
+            Record(day: day(18), kind: .oshi, title: T("遠征の交通費", "Travel for the tour"), category: T("ライブ・音楽", "Concerts"), amount: -8800),
+            Record(day: day(4, monthsBack: 1), kind: .balance, title: T("副業の入金", "Side job payment"), category: T("副収入", "Side income"), amount: 12000),
+            Record(day: day(9, monthsBack: 1), kind: .balance, title: T("食材", "Groceries"), category: T("食費", "Food"), amount: -4300),
+            Record(day: day(3, monthsBack: 2), kind: .balance, title: T("修理代", "Repair"), category: T("日用品", "Household"), amount: -6500),
         ]
         // A plain coloured square stands in for a photo.
         let square = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { context in
@@ -135,7 +140,7 @@ import UIKit
         }
         try FileManager.default.createDirectory(at: ScreenshotTests.folder, withIntermediateDirectories: true)
         let data = try #require(image.pngData())
-        try data.write(to: ScreenshotTests.folder.appendingPathComponent("\(name).png"))
+        try data.write(to: ScreenshotTests.folder.appendingPathComponent((ScreenshotTests.english ? "en-" : "") + "\(name).png"))
         window.isHidden = true
         #expect(data.count > 10_000)
     }
@@ -189,7 +194,7 @@ import UIKit
 
     /// The free plan: the Pro screen and where the paid features are.
     @Test func freePlan() async throws {
-        try await render("paywall-light", style: .light, freePlan: true, view: AnyView(PaywallSheet(reason: "候補日をつくるのは Pro の機能です")))
+        try await render("paywall-light", style: .light, freePlan: true, view: AnyView(PaywallSheet(reason: String(localized: "候補日をつくるのは Pro の機能です"))))
         try await render("paywall-dark", style: .dark, freePlan: true, view: AnyView(PaywallSheet(reason: nil)))
         try await render("stats-free-light", style: .light, freePlan: true, view: AnyView(NavigationStack { StatsScreen() }))
         try await render("settings-free-dark", style: .dark, freePlan: true, view: AnyView(NavigationStack { SettingsScreen() }))
@@ -238,7 +243,8 @@ import UIKit
     }
 
     @Test func importText() async throws {
-        let text = "来週の打ち合わせ、18日(水)15時からでお願いします。場所は会議室Bです。25日の懇親会は19時スタートです！"
+        let text = ScreenshotTests.T("来週の打ち合わせ、18日(水)15時からでお願いします。場所は会議室Bです。25日の懇親会は19時スタートです！",
+                                     "Next week's meeting is on the 18th at 3pm, in Room B. The team dinner on the 25th starts at 7pm!")
         try await render("import-text-light", style: .light, view: AnyView(
             ImportTextSheet(sheet: .constant(nil), text: text, searchNow: true)))
         try await render("import-text-empty-dark", style: .dark, view: AnyView(ImportTextSheet(sheet: .constant(nil))))
@@ -248,7 +254,7 @@ import UIKit
         let start = Calendar.current.startOfDay(for: Date())
         for (name, style) in [("quick-add-dark", UIUserInterfaceStyle.dark), ("quick-add-light", .light)] {
             try await render(name, style: style, view: AnyView(
-                QuickAddSheet(start: start, allDay: true, sheet: .constant(nil), text: "明日15時 打ち合わせ")))
+                QuickAddSheet(start: start, allDay: true, sheet: .constant(nil), text: ScreenshotTests.T("明日15時 打ち合わせ", "Meeting tomorrow 3pm"))))
         }
     }
 }

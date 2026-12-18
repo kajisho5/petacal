@@ -647,3 +647,82 @@ S-09〜S-14 の iPad・Mac・iPhone Duo 内側での見え方：どれもシー�
 3. OAuth の同意画面（アプリ名・サポートのメール・ホームページ・プライバシーポリシー・スコープ・テストユーザー）
 4. iOS 用の OAuth クライアントを作る（Bundle ID `com.seventhwell.petacal`）→ Client ID をこちらに伝える（秘密の値ではない）
 5. （一般公開の前）Google の確認の申請
+
+## D. 英語対応と海外への配信（設計・2026-12-18・確認待ち）
+
+本人の方針（2026-12-18）：「海外展開も視野に入れて英語も」。細かい決めごとは「おまかせ」（下の「決めたこと」は Claude のおすすめをそのまま採用したもの）。
+
+### 1. 目的と範囲
+
+- アプリの画面、App Store の掲載文と画像、プライバシーポリシーとサポートのページを英語にも対応させる。日本語の端末では今までどおり日本語。
+- バージョン 1.1 に、C.（Google カレンダーの直接の連携）と一緒に入れる。
+- 範囲外：英語と日本語以外の言語、為替の換算、Mac の App Store への提出（黒い帯の問題が残っているため）。
+
+### 2. 決めたこと
+
+| 項目 | 決めたこと | 理由 |
+|---|---|---|
+| 画面の言語 | 端末の言語に合わせる（日本語・英語）。それ以外の言語の端末では英語 | iOS の標準の動き（開発の言語は日本語のまま、英語を足す） |
+| 通貨 | 端末の地域の通貨を最初の値にし、設定で変えられる。換算はしない | 海外の人が円で記録することはまずない。換算は為替の情報（外部のサーバー）が要り、「開発者のサーバーを使わない」に反する |
+| 金額の持ち方 | 今の `amount: Int` のまま、**選んだ通貨の最小の単位**（円なら1円、ドルなら1セント）で持つ | データの形を変えずに済む（今の記録は円なので、そのまま1円単位として読める）。通貨を変えても数字は換算されないことを、変えるときに知らせる |
+| 英語の日付の読み取り | 「tomorrow 3pm」「Dec 20 at 7pm」「Fri 10:30」などを読み取る | かんたん入力と予定の取り込みの売り。AI に頼らず計算で行う（今の決まりと同じ） |
+| 月と日の順番 | 「12/20」は端末の地域の並び（アメリカは月/日、イギリスなどは日/月）で読む | 同じ書き方で国によって意味が違うため |
+| 販売する国 | 中国本土を除く全部の国と地域 | 中国本土は ICP の届け出と、AI の機能の届け出が要る【事実：Apple の資料 [D3]】 |
+| 英語の名前 | Petacal（サブタイトルなどは英語で別に書く） | 「ペタカレ」の読み。【不明】商標と App Store での重複は未確認 |
+| 「推し活」の英語 | Hobbies（記録の型の名前）。説明文では fandom も使う | 「推し活」にぴったりの英語が無い。型の名前は短くする |
+
+### 3. 画面（英語の見本）
+
+見本：`design/mocks/en-iphone-*.svg`（S-01 月、S-15 かんたん入力、S-03 予定の取り込み、S-09 記録を追加、S-10 記録、S-11 集計、S-07 Pro）。ライトとダーク。一覧 `design/overview/en-overview-light.png`・`en-overview-dark.png`。作り方：`python3 design/en_mocks.py`（日本語の見本の部品をそのまま使い、文字を描く所で英語にする。訳の無い日本語が残ると止まる）。
+
+英語にしたときに見本で見つかった問題と、直し方：
+
+| 画面 | 問題 | 直し方 |
+|---|---|---|
+| S-01 月 | 「November 2026」が長く、右の今月の合計とぶつかる | 合計が横に入らないときは、見出しの下の行に出す（`ViewThatFits`。日本語は今までどおり横） |
+| S-01 月 | 日の金額が「−3,300」（単位なし） | 通貨の記号を付け、セルの中は整数にする（「−$33」）。詳しい金額は日のシートで |
+| S-07 Pro | 特長の説明が右にはみ出す | 英語の文を短くする。それでも入らない文字の大きさでは折り返す（今も折り返す作り） |
+| S-09 記録 | 単位を数字の後ろに付けると「USD」が重なる | 通貨の記号は数字の前（「$54.00」）。円のときは今までどおり後ろに「円」 |
+| S-11 集計 | 月のボタンの「November 2026」がはみ出す。種目名が棒グラフに重なる | 月は短い形（「Nov 2026」）。種目名の欄を広げ、入らない名前は「…」で省く |
+
+- 日時の書き方（「Thu, Nov 12 3:00 PM」など）は、自分で組み立てず、端末の地域の書き方（`Date.FormatStyle`）に任せる。
+- 文字の大きさを最大にしたとき（アクセシビリティのサイズ）の英語の画面は、実装のあとで自動チェックの画像で確かめる。
+
+### 4. 作り方
+
+- 画面の文言：String Catalogs（`Petacal/Resources/Localizable.xcstrings`）に英語を足す。いまの文言はおよそ380個（コードの中の日本語の文字列を数えた値）。共有の受け取り（ShareExtension）の文言も含める。`project.yml` の言語の一覧に `en` を足す。
+- 計算（PetaCore。Linux でテストする）：日本語に合わせた処理が10ファイルある。
+  - `JapaneseDateParser`・`QuickAddParser`・`TextEventExtractor`：英語の読み取りを足す（`EnglishDateParser` を新しく作り、入力の文字で日本語と英語を選ぶ。どちらの言語の端末でも、両方の書き方を読む）。
+  - `Yen`：通貨を受け取る `Money` に置き換える（記号・小数の桁・記号の位置を端末の書き方で決める）。今の円の表示は変えない。
+  - `ReceiptReader`：英語のレシートの「Total」「Subtotal」「$」などを足す。
+  - `AIReply`：端末内 AI への指示文と、答えの確かめ方を英語にも対応させる。【事実】Apple Intelligence は英語に対応している [D2]。
+  - `SlotFinder`（候補日の文面）・`Stats`・`ColorPalette`（色の名前）・`DayKey`：文面と名前を英語にも。
+- 通貨の設定：設定の「表示」に「通貨」の行を足す（端末の地域の通貨が最初の値）。変えるときに「今までの金額は換算されません」と確認する。
+- データの形（SwiftData・cloudkit/）：変えない。
+- テスト：英語の日付の読み取り、通貨の表示（円・ドル・ユーロ）、英語のレシートの読み取りを PetaCore のテストに足す。画面の画像のテスト（`PetacalTests`）を英語でも撮る。
+
+### 5. App Store と公開のページ
+
+- App Store Connect：英語（U.S.）の掲載文（名前・サブタイトル・説明・キーワード・新機能）と、英語の画面の画像を足す（`tools/asc_metadata.py`・`tools/store_screenshots.py` を英語にも対応）。
+- 販売する国：中国本土を除く全部。年額・月額は174の国と地域の価格が入っている。買い切りの価格は確かめてから足す（`tools/asc_products.py`）。
+- プライバシーポリシーとサポートのページの英語版：`store/privacy-en.html`・`store/support-en.html` を作り、公式サイト（kajisho5/seventhwell-live）の `/petacal/en/` 以下に置く。
+- 審査メモ（`store/review-notes.md`）に、Google の連携の試し方を書き足す。
+
+### 6. Google の確認との順番
+
+- Google の確認の動画は、同意画面の言語を英語にし、許可の流れと各スコープの使い道を見せる。YouTube に「限定公開」で上げてリンクを出す。確認には最大10日ほどかかる【事実：Google の資料 [D1]】。
+- そのため、順番は「英語の画面を作る → 本人が TestFlight で Google の連携を試す → 英語の画面で動画を撮って Google の確認を申請 → 確認が済んでから 1.1 を Apple の審査に出す」。
+- Google の確認が済む前に 1.1 を出すと、Apple の審査の担当者が Google にログインできず、却下されるおそれが高い【推測】。
+
+### 7. まだ決めていないこと・確かめていないこと
+
+- 【不明】英語の名前「Petacal」が App Store で使えるか、商標とぶつからないか。
+- 【不明】買い切りの商品の、日本以外の価格。
+- 【不明】Foundation Models の英語での読み取りの良し悪し（実機でしか確かめられない）。
+- 【推測】見本の英語の値段（$29.99／年など）は仮の値。アプリの画面には App Store の実際の値段が出る。
+
+### 出典（D.）
+
+- [D1] Google「Demo Video」https://support.google.com/cloud/answer/13804565?hl=en 、「Sensitive scope verification」https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification
+- [D2] Apple「How to get Apple Intelligence」https://support.apple.com/en-us/121115
+- [D3] Apple「App and compliance information」https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/ 、「App and submission statuses」https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses/

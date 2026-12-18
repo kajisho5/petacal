@@ -18,7 +18,8 @@ final class Record {
     var kindRaw: String = RecordKind.balance.rawValue
     /// 種目 (free text, the person's own words).
     var category: String = ""
-    /// Yen. Plus is money in, minus is money out. nil when there is no amount.
+    /// In the smallest unit of the currency chosen in 設定 (yen, cents). Plus is money in, minus is
+    /// money out. nil when there is no amount.
     var amount: Int?
     var title: String = ""
     var memo: String = ""

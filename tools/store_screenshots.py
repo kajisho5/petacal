@@ -37,13 +37,16 @@ def kind(size):
 def main(src, out):
     out = Path(out)
     kept, skipped = 0, []
-    for path in sorted(Path(src).rglob("store-*.png")):
+    # Japanese pictures go to <out>/<kind>, English ones (en-store-*) to <out>/en/<kind>.
+    paths = [(p, out) for p in sorted(Path(src).rglob("store-*.png"))]
+    paths += [(p, out / "en") for p in sorted(Path(src).rglob("en-store-*.png"))]
+    for path, base in paths:
         image = Image.open(path)
         k = kind(image.size)
         if k is None:
             skipped.append(f"{path.name} {image.size[0]}x{image.size[1]}")
             continue
-        folder = out / k
+        folder = base / k
         folder.mkdir(parents=True, exist_ok=True)
         flat = Image.new("RGB", image.size, (255, 255, 255))
         rgba = image.convert("RGBA")

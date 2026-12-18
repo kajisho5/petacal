@@ -8,9 +8,10 @@ Modes (first argument):
   check  read only: the target version, what is placed now, the accepted specs
   apply  upload and place
 
-置く先のバージョン：提出の準備中のもの（PREPARE_FOR_SUBMISSION など）があればそれ。無ければ配信中のもの
-（Apple は「配信中のアプリはバージョンを出さずにアセットだけ出せる」としている。API でそれができるかは
-この実行で確かめる）。
+置く先のバージョン：提出の準備中のもの（PREPARE_FOR_SUBMISSION など）。配信中のバージョンには置けない
+（2026-12-18 に確かめた。HTTP 409「The asset must be in the APPROVED state because the parent is already
+approved.」：画像は、次のバージョンと一緒に審査を通ってから出る）。準備中のバージョンが無ければ、apply で
+環境変数 VERSION（例 1.1）のバージョンを作る。
 
 元にしたもの：kajisho5/runway の templates/appstore/asc_creative.py（playbook 6 章）。
 出典：https://developer.apple.com/documentation/appstoreconnectapi/app-asset-library
@@ -42,10 +43,16 @@ def target_version(app_id):
                              query={"filter[platform]": "IOS", "limit": 10}), "バージョンを読む")["data"]
     for v in versions:
         print(f"  バージョン {v['attributes']['versionString']}：{v['attributes']['appStoreState']}")
-    ver = next((v for v in versions if v["attributes"]["appStoreState"] in EDITABLE), None) \
-        or next((v for v in versions if v["attributes"]["appStoreState"] == "READY_FOR_SALE"), None)
+    ver = next((v for v in versions if v["attributes"]["appStoreState"] in EDITABLE), None)
     if not ver:
-        sys.exit("::error::置く先のバージョンが無い")
+        want = asc.os.environ.get("VERSION", "").strip()
+        if MODE != "apply" or not want:
+            print(f"■ 置く先：提出の準備中のバージョンが無い（apply で VERSION のバージョンを作る：{want or '未指定'}）")
+            sys.exit(0)
+        print(f"■ 提出の準備中のバージョンが無いので、{want} を作る（審査には出さない）")
+        ver = must(asc.call("POST", "/v1/appStoreVersions", {"data": {
+            "type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": want},
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}), f"バージョン {want} を作る")["data"]
     print(f"■ 置く先：{ver['attributes']['versionString']}（{ver['attributes']['appStoreState']}）")
     return ver
 

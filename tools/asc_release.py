@@ -6,7 +6,8 @@ Modes (first argument):
   apply   set everything the API can set (safe to run again):
           content rights, age rating (all "none"), price (free) and availability (Japan),
           release type MANUAL (nothing goes on sale until the owner presses the button),
-          App Review contact, the 1.0 build, screenshots (store/screenshots/<display type>/),
+          App Review contact and notes (store/review-notes.md; the screen recording link comes from
+          REVIEW_VIDEO_URL), the 1.0 build, screenshots (store/screenshots/<display type>/),
           a reviewable version for each in-app purchase and subscription
   submit  one review submission: the app version, the subscription group, both subscriptions and
           the lifetime purchase (the first in-app purchases must go with an app version)
@@ -16,7 +17,7 @@ Names and values come from Apple's OpenAPI specification 4.6 (developer.apple.co
 app-store-connect/app-store-connect-openapi-specification.zip).
 
 Prints ids, states and HTTP errors only: never the key, the token or the contact details.
-Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, BUNDLE_ID, REVIEW_CONTACT_* (apply).
+Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, BUNDLE_ID, REVIEW_CONTACT_* (apply), REVIEW_VIDEO_URL.
 """
 import hashlib
 import os
@@ -32,6 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 VERSION = "1.0"
 LOCALE = "ja"
 TERRITORY = "JPN"
+NOTES_FILE = ROOT / "store" / "review-notes.md"
+VIDEO_MARK = "{VIDEO_URL}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 REVIEWABLE = {"PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED"}
 # store/screenshots/<folder> -> ScreenshotDisplayType (accepted sizes: tools/store_screenshots.py)
@@ -205,6 +208,41 @@ def ios_version(app):
     return v, state
 
 
+def notes_template():
+    """The notes for App Review (store/review-notes.md, between the field markers)."""
+    text = NOTES_FILE.read_text(encoding="utf-8")
+    body = text.split("<!-- field:notes -->", 1)[1].split("<!-- /field -->", 1)[0].strip()
+    if VIDEO_MARK not in body:
+        sys.exit(f"::error::store/review-notes.md のメモに {VIDEO_MARK} が無い")
+    return body
+
+
+def review_notes(detail):
+    """Apple asked (2026-11-15, Guideline 2.1) for a screen recording and five answers in the notes.
+    The link to the recording comes from the workflow input, not from the repository."""
+    template = notes_template()
+    current = detail["attributes"].get("notes") or ""
+    url = os.environ.get("REVIEW_VIDEO_URL", "").strip()
+    if url:
+        if not url.startswith("https://") or any(c.isspace() for c in url):
+            say("  審査メモ: 動画のリンクが https:// で始まる1つの URL になっていない")
+            asc.problems.append("video url")
+            return
+        want = template.replace(VIDEO_MARK, url)
+        say(f"  審査メモ（{len(want)} 文字）:")
+        if not patch("appStoreReviewDetails", detail["id"], {"notes": want}, "  store/review-notes.md の文",
+                     current=detail["attributes"]) and WRITE:
+            asc.problems.append("review notes")
+        return
+    head, tail = template.split(VIDEO_MARK, 1)
+    same = current.startswith(head) and current.endswith(tail) and len(current) > len(head) + len(tail)
+    say(f"  審査メモ: {'store/review-notes.md と同じ（動画のリンクあり）' if same else '未設定か、store/review-notes.md と違う'}"
+        f"（{len(current)} 文字）")
+    if MODE == "submit" and not same:
+        say("    提出には、入力 video_url に画面収録のリンクを入れる")
+        asc.problems.append("review notes")
+
+
 def prepare_version(app, v):
     patch("appStoreVersions", v["id"], {"releaseType": "MANUAL"}, "公開のしかた（手動：審査に通っても、公開ボタンを押すまで出ない）")
     contact = {k: os.environ.get(f"REVIEW_CONTACT_{e}", "").strip() for k, e in
@@ -216,6 +254,10 @@ def prepare_version(app, v):
         else:
             missing = [k for k, val in detail["data"]["attributes"].items() if k.startswith("contact") and not val]
             say(f"  審査の連絡先: {'そろっている' if not missing else '足りない ' + str(missing)}")
+        review_notes(detail["data"])
+    else:
+        say(f"  審査の連絡先とメモ: 読めない（HTTP {status}）")
+        asc.problems.append("appStoreReviewDetail")
     # The 1.0 build that finished processing, newest first.
     builds = asc.get_all("/v1/builds", {"filter[app]": app["id"], "filter[preReleaseVersion.version]": VERSION,
                                        "filter[preReleaseVersion.platform]": "IOS", "filter[processingState]": "VALID",

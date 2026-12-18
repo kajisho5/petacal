@@ -105,6 +105,25 @@ jobs:
           status=$?
           grep -E "error:|warning: .*(isolat|Sendable|concurrency)|Test (Suite|Case|run)|✔|✘|\*\* " xcodebuild.log | sort -u | head -300
           exit $status
+      # The same pictures in English (files named en-*), for the English App Store page and to check the layout.
+      - name: English pictures
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          for udid in "${{ steps.sim.outputs.udid }}" "${{ steps.sim.outputs.promax }}" "${{ steps.sim.outputs.pro }}"; do
+            [ -n "$udid" ] || continue
+            only="-only-testing:PetacalTests/ScreenshotTests/storeShots()"
+            [ "$udid" = "${{ steps.sim.outputs.udid }}" ] && only="-only-testing:PetacalTests/ScreenshotTests"
+            xcodebuild test-without-building \
+              -project Petacal.xcodeproj -scheme Petacal \
+              -destination "id=$udid" \
+              -derivedDataPath build/DerivedData \
+              -testLanguage en -testRegion US \
+              "$only" \
+              CODE_SIGNING_ALLOWED=NO > "xcodebuild-en-$udid.log" 2>&1 || true
+            grep -E "error:|Test (Suite|Case|run)|✔|✘|\*\* " "xcodebuild-en-$udid.log" | sort -u | head -40
+          done
+          ls /tmp/petacal-shots | grep '^en-' || true
       # The same test bundle on other simulators (no rebuild). These never fail the job: they only add pictures.
       - name: Whole app on an iPad
         if: steps.sim.outputs.ipad != ''

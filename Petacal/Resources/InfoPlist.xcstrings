@@ -1,0 +1,82 @@
+{
+  "sourceLanguage": "ja",
+  "version": "1.0",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petacal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペタカレ"
+          }
+        }
+      },
+      "comment": "Bundle display name"
+    },
+    "CFBundleName": {
+      "comment": "Bundle name (not shown to people)",
+      "shouldTranslate": false
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petacal shows the events in your calendars and adds the ones you create."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末のカレンダーの予定を表示・追加するために使います。"
+          }
+        }
+      },
+      "comment": "Privacy - Calendars Full Access Usage Description"
+    },
+    "NSFaceIDUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID unlocks your locked records."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録のロックを解除するために Face ID を使います。"
+          }
+        }
+      },
+      "comment": "Privacy - Face ID Usage Description"
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petacal saves your monthly summary image to Photos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まとめ画像を写真に保存するために使います。"
+          }
+        }
+      },
+      "comment": "Privacy - Photo Library Additions Usage Description"
+    }
+  }
+}

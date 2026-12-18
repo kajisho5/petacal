@@ -1,0 +1,186 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "「予定にする」は文章の日付から予定の候補をつくります。「記録にする」は写真と文章を記録の下書きにします。どちらも、ペタカレを開いて確かめてから保存します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Make Events” suggests events from the dates in the text. “Make a Record” turns the photos and text into a draft record. Either way, you check it in Petacal before it's saved."
+          }
+        }
+      }
+    },
+    "この内容は受け取れません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petacal can't take this content"
+          }
+        }
+      }
+    },
+    "キャンセル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "ペタカレに送る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Petacal"
+          }
+        }
+      }
+    },
+    "ペタカレを開くと、内容を確かめて保存できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Petacal to check it and save."
+          }
+        }
+      }
+    },
+    "予定にする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Events"
+          }
+        }
+      }
+    },
+    "予定の候補として受け取りました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received as suggested events"
+          }
+        }
+      }
+    },
+    "写真 %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld"
+          }
+        }
+      }
+    },
+    "写真が大きすぎるか、端末の空きが足りない可能性があります。写真を減らして、もう一度送ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photos may be too large, or the device may be low on space. Send fewer photos and try again."
+          }
+        }
+      }
+    },
+    "受け取った内容を読み込んでいます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading what was shared"
+          }
+        }
+      }
+    },
+    "受け取った写真（%lld枚）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos Received (%lld)"
+          }
+        }
+      }
+    },
+    "受け取った文章" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text Received"
+          }
+        }
+      }
+    },
+    "受け取れませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Receive It"
+          }
+        }
+      }
+    },
+    "文章・リンク・写真を送ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send text, a link or photos."
+          }
+        }
+      }
+    },
+    "記録にする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a Record"
+          }
+        }
+      }
+    },
+    "記録の下書きとして受け取りました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received as a draft record"
+          }
+        }
+      }
+    },
+    "閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

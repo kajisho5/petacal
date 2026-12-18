@@ -12,10 +12,11 @@ public struct AIReply: Equatable, Sendable {
     }
 
     public static let maxLength = 40
-    private static let empties: Set<String> = ["なし", "無し", "不明", "特になし", "-", "ー", "なし。", "None", "none", "N/A"]
+    private static let empties: Set<String> = ["なし", "無し", "不明", "特になし", "-", "ー", "なし。", "None", "none", "N/A", "n/a", "Unknown", "unknown"]
     private static let wrappers = CharacterSet(charactersIn: " 　\t「」『』\"'“”・-*")
 
-    /// Reads the two lines the model is asked for: 「題名: …」 and 「場所: …」. Anything else is ignored.
+    /// Reads the two lines the model is asked for: 「題名: …」 and 「場所: …」 (in English "Title: …" and
+    /// "Place: …"). Anything else is ignored.
     public static func parse(_ text: String) -> AIReply {
         var reply = AIReply()
         for line in text.split(whereSeparator: \.isNewline) {
@@ -23,9 +24,9 @@ public struct AIReply: Equatable, Sendable {
             let key = line[..<colon].trimmingCharacters(in: wrappers)
             let value = line[line.index(after: colon)...].trimmingCharacters(in: wrappers)
             guard !value.isEmpty, !empties.contains(value) else { continue }
-            switch key {
-            case "題名", "タイトル", "件名": if reply.title == nil { reply.title = value }
-            case "場所", "会場": if reply.place == nil { reply.place = value }
+            switch key.lowercased() {
+            case "題名", "タイトル", "件名", "title": if reply.title == nil { reply.title = value }
+            case "場所", "会場", "place", "location", "venue": if reply.place == nil { reply.place = value }
             default: break
             }
         }
@@ -63,10 +64,10 @@ public struct RecordAIReply: Equatable, Sendable {
 
     public static let maxTitle = 20
     public static let maxCategory = 12
-    private static let empties: Set<String> = ["なし", "無し", "不明", "特になし", "-", "ー", "None", "none", "N/A"]
+    private static let empties: Set<String> = ["なし", "無し", "不明", "特になし", "-", "ー", "None", "none", "N/A", "n/a", "Unknown", "unknown"]
     private static let wrappers = CharacterSet(charactersIn: " 　\t「」『』\"'“”・-*")
 
-    /// Reads 「題名: …」 and 「種目: …」. Anything else is ignored.
+    /// Reads 「題名: …」 and 「種目: …」 (in English "Title: …" and "Category: …"). Anything else is ignored.
     public static func parse(_ text: String) -> RecordAIReply {
         var reply = RecordAIReply()
         for line in text.split(whereSeparator: \.isNewline) {
@@ -74,9 +75,9 @@ public struct RecordAIReply: Equatable, Sendable {
             let key = line[..<colon].trimmingCharacters(in: wrappers)
             let value = line[line.index(after: colon)...].trimmingCharacters(in: wrappers)
             guard !value.isEmpty, !empties.contains(value) else { continue }
-            switch key {
-            case "題名", "タイトル", "件名": if reply.title == nil { reply.title = value }
-            case "種目", "カテゴリ", "カテゴリー", "分類": if reply.category == nil { reply.category = value }
+            switch key.lowercased() {
+            case "題名", "タイトル", "件名", "title": if reply.title == nil { reply.title = value }
+            case "種目", "カテゴリ", "カテゴリー", "分類", "category": if reply.category == nil { reply.category = value }
             default: break
             }
         }
@@ -88,7 +89,7 @@ public struct RecordAIReply: Equatable, Sendable {
     public static func checked(_ reply: RecordAIReply, known: [String]) -> RecordAIReply {
         var out = RecordAIReply()
         if let title = reply.title, title.count <= maxTitle,
-           !title.contains("円"), !title.contains("¥"), !title.contains("￥"),
+           !title.contains(where: { "円¥￥$€£₩₹".contains($0) }),
            title.filter(\.isNumber).count < 3 {
             out.title = title
         }

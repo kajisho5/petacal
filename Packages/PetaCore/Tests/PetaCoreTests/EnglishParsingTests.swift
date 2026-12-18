@@ -181,3 +181,32 @@ private func time(_ h: Int, _ m: Int = 0) -> QuickAddParser.Time { QuickAddParse
         #expect(draft.isPlus == false)
     }
 }
+
+@Suite struct EnglishTextTests {
+    @Test func readsEnglishAIReplies() {
+        let reply = AIReply.parse("Title: Rehearsal\nPlace: Hall B")
+        #expect(reply == AIReply(title: "Rehearsal", place: "Hall B"))
+        #expect(AIReply.parse("title: Lunch\nlocation: unknown") == AIReply(title: "Lunch", place: nil))
+        let record = RecordAIReply.parse("Title: Groceries\nCategory: Food")
+        #expect(record.title == "Groceries")
+        #expect(record.category == "Food")
+        #expect(RecordAIReply.checked(RecordAIReply(title: "Paid $54"), known: []).title == nil)
+    }
+
+    @Test func writesTheCandidateMessageInEnglish() {
+        let start = ny.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 10))!
+        let slot = TimeRange(start: start, end: start.addingTimeInterval(3600))
+        let us = Locale(identifier: "en_US")
+        #expect(SlotFinder.line(for: slot, calendar: ny, locale: us) == "Tue, Dec 22, 10:00\u{202F}AM – 11:00\u{202F}AM"
+            || SlotFinder.line(for: slot, calendar: ny, locale: us) == "Tue, Dec 22, 10:00 AM – 11:00 AM")
+        let message = SlotFinder.message(for: [slot], calendar: ny, locale: us)
+        #expect(message.hasPrefix("Would any of these times work for you?\n• Tue, Dec 22"))
+        #expect(SlotFinder.message(for: [slot], calendar: ny).hasPrefix("以下の日程はいかがでしょうか。\n・12/22（火） 10:00〜11:00"))
+    }
+
+    @Test func namesColorsInEnglish() {
+        let preset = ColorPalette.presets[35]   // pink, vivid
+        #expect(ColorPalette.name(of: preset, locale: Locale(identifier: "en_US")) == "Pink, vivid")
+        #expect(ColorPalette.name(of: preset, locale: Locale(identifier: "ja_JP")) == preset.name)
+    }
+}

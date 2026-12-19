@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ja" data-resolution="square">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "PJP";
+        font-weight: 400;
+        src: url("assets/fonts/pjp-regular.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "PJP";
+        font-weight: 700;
+        src: url("assets/fonts/pjp-bold.woff2") format("woff2");
+      }
+      :root {
+        --paper: #f4f6fa;
+        --ink: #0f1726;
+        --sub: #5b6475;
+        --blue: #0a7aff;
+        --blue-soft: #5aa9ff;
+        --navy: #0b1530;
+        --night: #0e1116;
+        --tape: #ffd84d;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: "PJP", sans-serif;
+        color: var(--ink);
+        font-feature-settings: "palt";
+      }
+      /* the calendar grid the whole film sits on */
+      #paper {
+        position: absolute;
+        inset: 0;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(rgba(15, 23, 38, 0.06) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(15, 23, 38, 0.06) 2px, transparent 2px);
+        background-size: 154px 154px;
+        background-position: -2px 40px;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .stage {
+        position: absolute;
+        inset: 0;
+      }
+      .ground {
+        position: absolute;
+        inset: 0;
+      }
+      .head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        padding: 84px 72px 0;
+        z-index: 5;
+        text-align: center;
+      }
+      .head.mask {
+        height: 330px;
+        background: linear-gradient(var(--paper) 74%, rgba(244, 246, 250, 0));
+      }
+      .dark .head.mask {
+        background: linear-gradient(var(--night) 74%, rgba(14, 17, 22, 0));
+      }
+      .h {
+        font-weight: 700;
+        font-size: 66px;
+        line-height: 1.22;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .h em {
+        font-style: normal;
+        color: var(--blue);
+      }
+      .dark .h,
+      .onblue .h {
+        color: #fff;
+      }
+      .dark .h em {
+        color: var(--blue-soft);
+      }
+      .w {
+        display: inline-block;
+      }
+      .sub {
+        margin-top: 22px;
+        font-size: 32px;
+        line-height: 1.45;
+        color: var(--sub);
+      }
+      /* a plain phone: dark frame, the real screen inside */
+      .phone {
+        position: absolute;
+        left: 260px;
+        top: 330px;
+        width: 560px;
+        padding: 14px;
+        border-radius: 78px;
+        background: #0b0d12;
+        box-shadow:
+          0 50px 90px rgba(12, 30, 70, 0.28),
+          0 0 0 2px rgba(255, 255, 255, 0.06) inset;
+        transform-origin: 0 0;
+        z-index: 2;
+      }
+      .phone .screen {
+        width: 532px;
+        height: 1157px;
+        border-radius: 64px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .phone .screen img {
+        display: block;
+        width: 532px;
+      }
+      .ring {
+        position: absolute;
+        border: 6px solid var(--blue);
+        border-radius: 28px;
+        box-shadow: 0 0 0 10px rgba(10, 122, 255, 0.16);
+        z-index: 3;
+      }
+      /* 1. the message */
+      .bubble {
+        position: absolute;
+        left: 150px;
+        top: 430px;
+        width: 780px;
+        padding: 40px 46px;
+        border-radius: 46px 46px 46px 12px;
+        background: #fff;
+        box-shadow: 0 30px 70px rgba(12, 30, 70, 0.14);
+        font-size: 40px;
+        line-height: 1.55;
+        text-align: left;
+        transform-origin: 50% 50%;
+      }
+      .bubble .from {
+        font-size: 28px;
+        color: var(--sub);
+        margin-bottom: 10px;
+      }
+      .sel {
+        background: linear-gradient(rgba(10, 122, 255, 0.24), rgba(10, 122, 255, 0.24)) no-repeat 0 0 / 0% 100%;
+      }
+      .copy {
+        position: absolute;
+        left: 430px;
+        top: 336px;
+        padding: 18px 34px;
+        border-radius: 22px;
+        background: #1c2433;
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        transform-origin: 50% 100%;
+      }
+      .copy::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -14px;
+        margin-left: -14px;
+        border: 14px solid transparent;
+        border-bottom: 0;
+        border-top-color: #1c2433;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 64px;
+        height: 64px;
+        z-index: 9;
+      }
+      /* 3. Apple Intelligence */
+      #s3 .ground {
+        background: var(--navy);
+      }
+      .glow {
+        position: absolute;
+        left: 90px;
+        top: 90px;
+        width: 900px;
+        height: 900px;
+        border-radius: 50%;
+        background:
+          radial-gradient(closest-side at 30% 35%, rgba(10, 122, 255, 0.55), transparent),
+          radial-gradient(closest-side at 72% 60%, rgba(64, 210, 230, 0.32), transparent),
+          radial-gradient(closest-side at 45% 80%, rgba(255, 216, 77, 0.14), transparent);
+        filter: blur(40px);
+      }
+      .ai-title {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 150px;
+        text-align: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 92px;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .ai-title .l {
+        display: inline-block;
+      }
+      .ai-title2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 268px;
+        text-align: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 66px;
+      }
+      .ai-card {
+        position: absolute;
+        left: 110px;
+        top: 430px;
+        width: 860px;
+        padding: 40px 50px 20px;
+        border-radius: 36px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 38px;
+        line-height: 2.85;
+        text-align: left;
+      }
+      .mark {
+        position: relative;
+        display: inline-block;
+        line-height: 1.3;
+      }
+      .mark .bar {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        bottom: -6px;
+        height: 8px;
+        border-radius: 4px;
+        transform-origin: 0 50%;
+      }
+      .mark .tag {
+        position: absolute;
+        left: 50%;
+        top: -46px;
+        transform: translateX(-50%);
+        padding: 2px 16px;
+        border-radius: 14px;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.4;
+        white-space: nowrap;
+        color: var(--navy);
+      }
+      .ai-note {
+        position: absolute;
+        left: 110px;
+        right: 110px;
+        top: 900px;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 28px;
+        line-height: 1.5;
+        text-align: left;
+      }
+      /* 5. dark scene */
+      #s5 .ground,
+      #s7 .ground {
+        background: var(--night);
+      }
+      /* 6. chips */
+      .chips {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 206px;
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        z-index: 6;
+      }
+      .chip {
+        padding: 10px 30px;
+        border-radius: 30px;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--sub);
+        background: #fff;
+        border: 2px solid rgba(15, 23, 38, 0.1);
+      }
+      /* 7. 50 colours */
+      .swatches {
+        position: absolute;
+        left: 110px;
+        top: 360px;
+        width: 860px;
+        display: grid;
+        grid-template-columns: repeat(10, 70px);
+        grid-auto-rows: 70px;
+        gap: 28px 17px;
+      }
+      .sw {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+      }
+      .sw-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 900px;
+        text-align: center;
+        font-size: 30px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      /* 8. lock */
+      #s8 .ground {
+        background: hsl(212, 78%, 48%);
+      }
+      .lock {
+        position: absolute;
+        left: 430px;
+        top: 200px;
+        width: 220px;
+        height: 260px;
+      }
+      #s8 .head {
+        top: 500px;
+        padding-top: 0;
+      }
+      #s8 .sub {
+        color: rgba(255, 255, 255, 0.82);
+      }
+      /* 12. tablet */
+      .tablet {
+        position: absolute;
+        left: 70px;
+        top: 390px;
+        width: 940px;
+        padding: 20px;
+        border-radius: 46px;
+        background: #0b0d12;
+        box-shadow: 0 50px 90px rgba(12, 30, 70, 0.28);
+      }
+      .tablet img {
+        display: block;
+        width: 900px;
+        border-radius: 28px;
+      }
+      /* 13. end card */
+      .icon {
+        position: absolute;
+        left: 410px;
+        top: 250px;
+        width: 260px;
+        height: 260px;
+        border-radius: 58px;
+        box-shadow: 0 34px 70px rgba(12, 30, 70, 0.22);
+      }
+      .tape {
+        position: absolute;
+        left: 470px;
+        top: 222px;
+        width: 140px;
+        height: 52px;
+        background: rgba(255, 216, 77, 0.88);
+        transform: rotate(-6deg);
+        z-index: 2;
+      }
+      .word {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 560px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 96px;
+        letter-spacing: 0.04em;
+      }
+      .tagline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 700px;
+        text-align: center;
+        font-size: 42px;
+        color: var(--sub);
+      }
+      .cta {
+        position: absolute;
+        left: 290px;
+        top: 818px;
+        width: 500px;
+        padding: 22px 0;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        text-align: center;
+        font-size: 36px;
+        font-weight: 700;
+      }
+      .cta small {
+        display: block;
+        font-size: 28px;
+        font-weight: 400;
+        opacity: 0.75;
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="46.1"
+      data-width="1080"
+      data-height="1080"
+      data-motion-blur="on"
+    >
+      <div id="paper"></div>
+      <audio id="bgm" class="clip" src="assets/audio/bgm.mp3" data-start="0" data-duration="46.1" data-track-index="2" data-volume="0.9" data-fade-out="1.2"></audio>
+
+      <!-- 1. hook: a message somebody sent -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="3.9" data-track-index="0">
+        <div class="stage" id="s1-stage">
+          <div class="head">
+            <div class="h"><span class="w">その予定、</span></div>
+            <div class="h"><span class="w">まだ</span><span class="w">手で</span><span class="w">入れてる？</span></div>
+          </div>
+          <div class="copy" id="s1-copy">コピー</div>
+          <div class="bubble" id="s1-bubble">
+            <div class="from">メッセージ</div>
+            <span class="sel" id="s1-sel">来週の打ち合わせ、18日(水)15時からでお願いします。場所は会議室Bです。</span>
+          </div>
+          <svg class="cursor" id="s1-cursor" viewBox="0 0 64 64">
+            <path d="M10 4 L10 50 L22 39 L31 58 L40 54 L31 35 L47 35 Z" fill="#0f1726" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2. paste it, get the events -->
+      <div id="s2" class="scene clip" data-start="3.4" data-duration="5.0" data-track-index="1">
+        <div class="stage" id="s2-stage">
+          <div class="head mask">
+            <div class="h"><span class="w">メッセージの文章を</span></div>
+            <div class="h"><span class="w">貼るだけで、</span><span class="w"><em>予定に</em>。</span></div>
+          </div>
+          <div class="phone" id="s2-phone">
+            <div class="screen"><img src="assets/shots/import-text-light.png" alt="" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Apple Intelligence -->
+      <div id="s3" class="scene clip" data-start="8" data-duration="6.1" data-track-index="0">
+        <div class="ground" id="s3-ground"></div>
+        <div class="stage" id="s3-stage">
+          <div class="glow" id="s3-glow"></div>
+          <div class="ai-title" id="s3-title"></div>
+          <div class="ai-title2" id="s3-title2">にも対応。</div>
+          <div class="ai-card">
+            来週の<span class="mark" id="m1"><span class="tag" style="background: #5aa9ff">題名</span><span class="bar" style="background: #5aa9ff"></span>打ち合わせ</span>、<br /><span class="mark" id="m3"><span class="tag" style="background: #ffd84d">日時はアプリが計算</span><span class="bar" style="background: #ffd84d"></span>18日(水)15時</span>からでお願いします。<br />場所は<span class="mark" id="m2"><span class="tag" style="background: #40d2e6">場所</span><span class="bar" style="background: #40d2e6"></span>会議室B</span>です。
+          </div>
+          <div class="ai-note" id="s3-note">題名と場所を、この端末の中で読み取ります。<br />※ Apple Intelligence に対応した機種で、オンにしているときに使えます。</div>
+        </div>
+      </div>
+
+      <!-- 4. quick add -->
+      <div id="s4" class="scene clip" data-start="13.8" data-duration="3.9" data-track-index="1">
+        <div class="ground" style="background: var(--paper)"></div>
+        <div class="stage" id="s4-stage">
+          <div class="head mask">
+            <div class="h" id="s4-h1">「明日15時 打ち合わせ」で、</div>
+            <div class="h" id="s4-h2"><em>すぐ入る</em>。</div>
+          </div>
+          <div class="phone" id="s4-phone">
+            <div class="screen"><img src="assets/shots/quick-add-light.png" alt="" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. receipt photo -->
+      <div id="s5" class="scene clip dark" data-start="17.6" data-duration="3.5" data-track-index="0">
+        <div class="ground"></div>
+        <div class="stage" id="s5-stage">
+          <div class="head mask">
+            <div class="h"><span class="w">レシートの写真から、</span></div>
+            <div class="h"><span class="w"><em>金額と日付</em>を</span><span class="w">読み取り。</span></div>
+          </div>
+          <div class="phone" id="s5-phone">
+            <div class="screen"><img src="assets/shots/record-editor-dark.png" alt="" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. four month views -->
+      <div id="s6" class="scene clip" data-start="20.9" data-duration="3.8" data-track-index="1">
+        <div class="ground" style="background: var(--paper)"></div>
+        <div class="stage" id="s6-stage">
+          <div class="head mask">
+            <div class="h" id="s6-h">月の見え方は<em>4種類</em>。</div>
+          </div>
+          <div class="chips">
+            <div class="chip" id="c1">帯</div>
+            <div class="chip" id="c2">金額</div>
+            <div class="chip" id="c3">点</div>
+            <div class="chip" id="c4">写真</div>
+          </div>
+          <div class="phone" id="s6-phone">
+            <div class="screen" style="position: relative">
+              <img id="v1" src="assets/shots/month-bars-light.png" alt="" style="position: absolute" />
+              <img id="v2" src="assets/shots/month-amount-light.png" alt="" style="position: absolute" />
+              <img id="v3" src="assets/shots/month-dots-dark.png" alt="" style="position: absolute" />
+              <img id="v4" src="assets/shots/month-photo-dark.png" alt="" style="position: absolute" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. fifty colours -->
+      <div id="s7" class="scene clip dark" data-start="24.5" data-duration="4.0" data-track-index="0">
+        <div class="ground" id="s7-ground"></div>
+        <div class="stage" id="s7-stage">
+          <div class="head">
+            <div class="h" id="s7-h"><em>50色</em>で、色分け。</div>
+          </div>
+          <div class="swatches" id="s7-sw"></div>
+          <div class="sw-caption" id="s7-cap">カレンダー・記録の種類・予定ごとに選べます</div>
+        </div>
+      </div>
+
+      <!-- 8. lock -->
+      <div id="s8" class="scene clip onblue" data-start="28.2" data-duration="3.3" data-track-index="1">
+        <div class="ground" id="s8-ground"></div>
+        <div class="stage" id="s8-stage">
+          <svg class="lock" id="s8-lock" viewBox="0 0 220 260" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+            <path id="s8-shackle" d="M56 118 V78 a54 54 0 0 1 108 0 V118" pathLength="100" />
+            <rect id="s8-body" x="24" y="118" width="172" height="128" rx="30" pathLength="100" />
+            <circle id="s8-dot" cx="110" cy="176" r="12" fill="#fff" stroke="none" />
+          </svg>
+          <div class="head">
+            <div class="h"><span class="w">記録だけ、</span></div>
+            <div class="h"><span class="w">Face ID で</span><span class="w">ロック。</span></div>
+            <div class="sub" id="s8-sub">予定はそのまま見られます。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. free slots -->
+      <div id="s9" class="scene clip" data-start="31.3" data-duration="3.6" data-track-index="0">
+        <div class="stage" id="s9-iris">
+        <div class="ground" style="background: var(--paper)"></div>
+        <div class="stage" id="s9-stage">
+          <div class="head mask">
+            <div class="h"><span class="w">空いている時間から、</span></div>
+            <div class="h"><span class="w"><em>候補日</em>の</span><span class="w">文面をつくる。</span></div>
+          </div>
+          <div class="phone" id="s9-phone">
+            <div class="screen"><img src="assets/shots/slots-light.png" alt="" /></div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- 10. budget -->
+      <div id="s10" class="scene clip" data-start="34.5" data-duration="3.4" data-track-index="1">
+        <div class="ground" style="background: var(--paper)"></div>
+        <div class="stage" id="s10-stage">
+          <div class="head mask">
+            <div class="h" id="s10-h1">推し活の<em>予算</em>も。</div>
+            <div class="h" id="s10-h2">使いすぎる前にお知らせ。</div>
+          </div>
+          <div class="phone" id="s10-phone">
+            <div class="screen"><img src="assets/shots/stats-budget-light.png" alt="" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. summary image -->
+      <div id="s11" class="scene clip" data-start="37.7" data-duration="3.3" data-track-index="0">
+        <div class="ground" style="background: var(--paper)"></div>
+        <div class="stage" id="s11-stage">
+          <div class="head mask">
+            <div class="h"><span class="w">月のまとめを、</span></div>
+            <div class="h"><span class="w"><em>1枚の画像</em>に。</span></div>
+          </div>
+          <div class="phone" id="s11-phone">
+            <div class="screen"><img src="assets/shots/summary-light.png" alt="" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. iPad -->
+      <div id="s12" class="scene clip" data-start="40.7" data-duration="2.2" data-track-index="1">
+        <div class="stage" id="s12-stage">
+          <div class="head">
+            <div class="h" id="s12-h1">iPhone でも、</div>
+            <div class="h" id="s12-h2"><em>iPad</em> でも。</div>
+          </div>
+          <div class="tablet" id="s12-tab"><img src="assets/shots/wide-1194-month-light.png" alt="" /></div>
+        </div>
+      </div>
+
+      <!-- 13. end card -->
+      <div id="s13" class="scene clip" data-start="42.7" data-duration="3.4" data-track-index="0">
+        <div class="stage" id="s13-stage">
+          <div class="tape" id="s13-tape"></div>
+          <img class="icon" id="s13-icon" src="assets/icon.png" alt="" />
+          <div class="word" id="s13-word">ペタカレ</div>
+          <div class="tagline" id="s13-tag">予定も記録も、ペタッと。</div>
+          <div class="cta" id="s13-cta">App Store で配信中<small>iPhone・iPad</small></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- helpers (pure maths, no layout reads) ----
+      const K = 0.532; // screen px per screenshot px (1000 -> 532)
+      const PL = 260;
+      const PT = 330;
+      // Move a phone so the screenshot point (cx, cy) lands on (tx, ty) at scale s.
+      function punch(sel, cx, cy, s, at, dur = 0.6, tx = 540, ty = 700) {
+        const lx = 14 + cx * K;
+        const ly = 14 + cy * K;
+        tl.to(sel, { x: tx - PL - s * lx, y: ty - PT - s * ly, scale: s, duration: dur, ease: "power2.inOut" }, at);
+      }
+      function rise(sel, at) {
+        tl.fromTo(sel, { y: 760, scale: 1 }, { y: 0, duration: 0.8, ease: "expo.out" }, at);
+      }
+      // per word: blur 6 -> 0, opacity 0 -> 1, no translate
+      function words(scope, at, gap = 0.09) {
+        tl.fromTo(scope + " .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: gap, ease: "power4.out" }, at);
+      }
+      function wordsOut(scope, at) {
+        tl.to(scope + " .head", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, at);
+      }
+      function lineBlur(sel, at) {
+        tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, at);
+      }
+      function greyToInk(sel, at, dark) {
+        tl.fromTo(sel, { opacity: 0.25, color: dark ? "#3a4252" : "#c5cad3" }, { opacity: 1, color: dark ? "#ffffff" : "#0f1726", duration: 0.35, ease: "power2.out" }, at);
+      }
+      function whipOut(sel, at, dir = -1) {
+        tl.to(sel, { x: dir * 1150, filter: "blur(18px)", duration: 0.3, ease: "power3.in" }, at);
+      }
+      function whipIn(sel, at, dir = 1) {
+        tl.fromTo(sel, { x: dir * 1150, filter: "blur(18px)" }, { x: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out" }, at);
+      }
+
+      // ---- 1. hook (0 - 3.9) ----
+      tl.fromTo("#s1 .w", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+      tl.fromTo("#s1-bubble", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "expo.out" }, 0.75);
+      tl.fromTo("#s1-cursor", { x: 1150, y: 980 }, { x: 860, y: 700, duration: 0.6, ease: "power3.out" }, 1.55);
+      tl.to("#s1-cursor", { x: 210, y: 500, duration: 0.55, ease: "power2.inOut" }, 2.15);
+      tl.fromTo("#s1-sel", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.55, ease: "power2.inOut" }, 2.15);
+      tl.fromTo("#s1-copy", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 2.75);
+      tl.to("#s1-cursor", { x: 520, y: 360, duration: 0.3, ease: "power2.inOut" }, 2.8);
+      tl.to("#s1-copy", { scale: 0.92, duration: 0.07, yoyo: true, repeat: 1 }, 3.12);
+      // carry: the message shrinks and drops into the phone's text box
+      wordsOut("#s1", 3.3);
+      tl.to(["#s1-copy", "#s1-cursor"], { opacity: 0, duration: 0.15 }, 3.3);
+      tl.to("#s1-bubble", { x: -40, y: 70, scale: 0.55, opacity: 0, filter: "blur(6px)", duration: 0.5, ease: "power3.in" }, 3.35);
+
+      // ---- 2. paste -> events (3.4 - 8.4) ----
+      tl.fromTo("#s2-stage", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.4);
+      words("#s2", 3.55, 0.12);
+      rise("#s2-phone", 3.55);
+      punch("#s2-phone", 500, 1640, 1.7, 5.4, 0.7, 540, 720);
+      // colour flood to navy
+      tl.fromTo("#s3-ground", { clipPath: "circle(0% at 50% 62%)" }, { clipPath: "circle(80% at 50% 62%)", duration: 0.55, ease: "power2.inOut" }, 8);
+
+      // ---- 3. Apple Intelligence (8 - 14.1) ----
+      const ai = "Apple Intelligence";
+      document.getElementById("s3-title").innerHTML = ai
+        .split("")
+        .map((c) => '<span class="l">' + (c === " " ? "&nbsp;" : c) + "</span>")
+        .join("");
+      tl.fromTo("#s3-glow", { opacity: 0, scale: 0.8, rotation: 0 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 8.2);
+      tl.to("#s3-glow", { rotation: 22, duration: 5.9, ease: "none" }, 8.2);
+      tl.fromTo("#s3-title .l", { opacity: 0.3, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.035, ease: "power2.out" }, 8.4);
+      lineBlur("#s3-title2", 9.05);
+      tl.fromTo("#s3 .ai-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 9.3);
+      ["#m1", "#m2", "#m3"].forEach((m, i) => {
+        const at = 9.85 + i * 0.42;
+        tl.fromTo(m + " .bar", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, at);
+        tl.fromTo(m + " .tag", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, at + 0.1);
+      });
+      lineBlur("#s3-note", 11);
+      whipOut("#s3-stage", 13.8, -1);
+
+      // ---- 4. quick add (13.8 - 17.7) ----
+      tl.fromTo("#s4 .ground", { x: 1150 }, { x: 0, duration: 0.42, ease: "expo.out" }, 13.8);
+      whipIn("#s4-stage", 13.8, 1);
+      greyToInk("#s4-h1", 14.1);
+      greyToInk("#s4-h2", 14.25);
+      rise("#s4-phone", 14.25);
+      punch("#s4-phone", 480, 690, 1.65, 15.6, 0.65, 540, 700);
+      // dip cut
+      tl.to("#s4-stage", { filter: "brightness(0.6)", duration: 0.1 }, 17.5);
+
+      // ---- 5. receipt (17.6 - 21.1) ----
+      words("#s5", 17.75, 0.12);
+      rise("#s5-phone", 17.8);
+      punch("#s5-phone", 500, 1880, 1.6, 19.1, 0.65, 540, 720);
+      tl.to("#s5-stage", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 20.85);
+
+      // ---- 6. four month views (20.9 - 24.7) ----
+      tl.fromTo("#s6 .ground", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 20.95);
+      tl.fromTo("#s6-stage", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15 }, 20.95);
+      lineBlur("#s6-h", 21.05);
+      tl.fromTo("#s6 .chip", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power3.out" }, 21.2);
+      tl.fromTo("#s6-phone", { y: 760 }, { y: -20, duration: 0.8, ease: "expo.out" }, 21.2);
+      const views = ["#v1", "#v2", "#v3", "#v4"];
+      const chips = ["#c1", "#c2", "#c3", "#c4"];
+      views.forEach((v, i) => tl.set(v, { opacity: i === 0 ? 1 : 0 }, 20.9));
+      chips.forEach((c, i) => {
+        const at = 21.7 + i * 0.68;
+        if (i > 0) {
+          tl.set(views[i], { opacity: 1 }, at);
+          tl.set(views[i - 1], { opacity: 0 }, at);
+          tl.to(chips[i - 1], { backgroundColor: "#ffffff", color: "#5b6475", borderColor: "rgba(15,23,38,0.1)", duration: 0.12 }, at);
+        }
+        tl.to(c, { backgroundColor: "#0a7aff", color: "#ffffff", borderColor: "#0a7aff", duration: 0.12 }, at);
+      });
+      // colour flood to night
+      tl.fromTo("#s7-ground", { clipPath: "circle(0% at 50% 100%)" }, { clipPath: "circle(150% at 50% 100%)", duration: 0.5, ease: "power2.inOut" }, 24.5);
+
+      // ---- 7. fifty colours (24.5 - 28.5) ----
+      // the same 10 x 5 formula as PetaCore ColorPalette (light values)
+      const fam = [[355, 1], [25, 1], [46, 1], [135, 0.85], [176, 0.9], [212, 1], [268, 0.85], [328, 0.95], [24, 0.5], [215, 0.1]];
+      const tones = [[0.78, 0.48], [0.85, 0.62], [0.7, 0.78], [0.75, 0.33], [0.32, 0.52]];
+      let sw = "";
+      for (let t = 0; t < 5; t++) {
+        for (let f = 0; f < 10; f++) {
+          let [h, k] = fam[f];
+          let [s, l] = tones[t];
+          if (f === 8) l *= 0.85;
+          if (f === 9 && t === 4) {
+            h = 40;
+            k = 0.4;
+          }
+          const id = f === 5 && t === 0 ? ' id="blue"' : "";
+          sw += '<div class="sw"' + id + ' style="background:hsl(' + h + "," + (s * k * 100).toFixed(1) + "%," + (l * 100).toFixed(1) + '%)"></div>';
+        }
+      }
+      document.getElementById("s7-sw").innerHTML = sw;
+      lineBlur("#s7-h", 24.8);
+      tl.fromTo("#s7 .sw", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.7)", stagger: { each: 0.014, grid: [5, 10], from: "start" } }, 24.9);
+      lineBlur("#s7-cap", 25.9);
+      // zoom through the blue swatch: its fill becomes the next scene
+      tl.to(["#s7-h", "#s7-cap"], { opacity: 0, duration: 0.15 }, 28);
+      tl.to("#s7 .sw:not(#blue)", { opacity: 0, filter: "blur(10px)", duration: 0.25 }, 27.95);
+      tl.to("#blue", { scale: 34, duration: 0.42, ease: "power3.in" }, 27.9);
+
+      // ---- 8. lock (28.2 - 31.5) ----
+      tl.fromTo("#s8 .ground", { opacity: 0 }, { opacity: 1, duration: 0.08 }, 28.22);
+      tl.fromTo("#s8-shackle", { strokeDasharray: "100 120", strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", autoRound: false }, 28.4);
+      tl.fromTo("#s8-body", { strokeDasharray: "100 120", strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.out", autoRound: false }, 28.3);
+      tl.fromTo("#s8-dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.3, ease: "back.out(2)" }, 28.8);
+      tl.to("#s8-shackle", { y: 10, duration: 0.18, ease: "power3.in" }, 29);
+      words("#s8", 28.7, 0.12);
+      lineBlur("#s8-sub", 29.3);
+      // iris out of the lock onto the slots screen
+      tl.fromTo("#s9-iris", { clipPath: "circle(0% at 50% 30%)" }, { clipPath: "circle(150% at 50% 30%)", duration: 0.45, ease: "power2.in" }, 31.3);
+
+      // ---- 9. free slots (31.3 - 34.7) ----
+      words("#s9", 31.6, 0.12);
+      rise("#s9-phone", 31.65);
+      punch("#s9-phone", 480, 1640, 1.55, 33, 0.65, 540, 720);
+      whipOut("#s9-stage", 34.5, -1);
+
+      // ---- 10. budget (34.5 - 37.9) ----
+      tl.fromTo("#s10 .ground", { x: 1150 }, { x: 0, duration: 0.42, ease: "expo.out" }, 34.5);
+      whipIn("#s10-stage", 34.5, 1);
+      greyToInk("#s10-h1", 34.8);
+      greyToInk("#s10-h2", 34.95);
+      rise("#s10-phone", 34.9);
+      punch("#s10-phone", 480, 1930, 1.85, 36.3, 0.65, 540, 720);
+      tl.to("#s10-stage", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 37.7);
+
+      // ---- 11. summary image (37.7 - 40.9) ----
+      tl.fromTo("#s11 .ground", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 37.75);
+      tl.fromTo("#s11-stage", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15 }, 37.75);
+      words("#s11", 37.85, 0.12);
+      rise("#s11-phone", 37.9);
+      punch("#s11-phone", 500, 900, 1.2, 39.2, 0.6, 540, 710);
+      // carry: the phone shrinks away as the tablet arrives
+      tl.to("#s11 .head", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 40.5);
+      tl.to("#s11-phone", { scale: 0.6, x: 330, y: 80, opacity: 0, filter: "blur(6px)", duration: 0.45, ease: "power3.in" }, 40.5);
+
+      // ---- 12. iPad (40.7 - 42.9) ----
+      greyToInk("#s12-h1", 40.8);
+      greyToInk("#s12-h2", 40.95);
+      tl.fromTo("#s12-tab", { opacity: 0, scale: 0.6, y: 120, filter: "blur(6px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 40.8);
+      tl.to("#s12-stage", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 42.65);
+
+      // ---- 13. end card (42.7 - 44.9) ----
+      tl.fromTo("#s13-icon", { opacity: 0, y: -90, rotation: -8, scale: 1.08 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 42.75);
+      tl.fromTo("#s13-tape", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.22, ease: "power3.out" }, 43.1);
+      tl.fromTo("#s13-word", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power3.out" }, 43.2);
+      lineBlur("#s13-tag", 43.45);
+      tl.fromTo("#s13-cta", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 43.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

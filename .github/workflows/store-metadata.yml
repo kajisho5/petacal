@@ -1,4 +1,4 @@
-# Puts the App Store text of store/metadata-ja.md into App Store Connect (tools/asc_metadata.py).
+# Puts the App Store text of store/metadata-ja.md and metadata-en.md into App Store Connect (tools/asc_metadata.py).
 # Safe to run again. Never submits for review. "check" only reads and prints what would change.
 # The App Store Connect key comes from runway's sync-secrets (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64).
 name: store-metadata
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = 読むだけ / apply = 書き込む"
+        description: "check = 読むだけ / dump = 今の掲載文を表示（読むだけ） / apply = 書き込む"
         type: choice
-        options: [check, apply]
+        options: [check, dump, apply]
         default: check
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Check the lengths
-        run: python3 tools/check_metadata.py
+        run: python3 tools/check_metadata.py && python3 tools/check_metadata.py store/metadata-en.md
       - name: Install the JWT library
         run: pip install --quiet "pyjwt[crypto]"
       - name: Put the text into App Store Connect
@@ -31,4 +31,4 @@ jobs:
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           BUNDLE_ID: com.seventhwell.petacal
           MODE: ${{ inputs.mode }}
-        run: python3 tools/asc_metadata.py $([ "$MODE" = apply ] || echo --dry-run)
+        run: python3 tools/asc_metadata.py $(case "$MODE" in apply) ;; dump) echo --dump ;; *) echo --dry-run ;; esac)

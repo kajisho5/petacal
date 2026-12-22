@@ -37,6 +37,19 @@ enum Amount {
         return formatter.currencySymbol ?? currency
     }
 
+    /// SF Symbol for the chosen currency (a plain banknote when there is no mark for it).
+    static var symbol: String {
+        switch currency {
+        case "JPY", "CNY": "yensign.circle"
+        case "USD", "CAD", "AUD", "NZD", "SGD", "HKD", "TWD", "MXN": "dollarsign.circle"
+        case "EUR": "eurosign.circle"
+        case "GBP": "sterlingsign.circle"
+        case "KRW": "wonsign.circle"
+        case "INR": "indianrupeesign.circle"
+        default: "banknote"
+        }
+    }
+
     /// True when amounts have decimals (cents): the field then takes a decimal keyboard.
     static var hasDecimals: Bool { Money.minorUnits(currency) > 0 }
 

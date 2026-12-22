@@ -79,9 +79,23 @@ extension RecordKind {
 
     nonisolated var symbol: String {
         switch self {
-        case .balance: "yensign.circle"
+        case .balance: Self.moneySymbol
         case .oshi: "heart"
         case .free: "note.text"
+        }
+    }
+
+    /// The mark of the currency chosen in 設定 (a plain banknote when SF Symbols has no mark for it).
+    private nonisolated static var moneySymbol: String {
+        let code = UserDefaults.standard.string(forKey: Amount.currencyKey) ?? Money.defaultCurrency(for: .current)
+        return switch code {
+        case "JPY", "CNY": "yensign.circle"
+        case "USD", "CAD", "AUD", "NZD", "SGD", "HKD", "TWD", "MXN": "dollarsign.circle"
+        case "EUR": "eurosign.circle"
+        case "GBP": "sterlingsign.circle"
+        case "KRW": "wonsign.circle"
+        case "INR": "indianrupeesign.circle"
+        default: "banknote"
         }
     }
 }

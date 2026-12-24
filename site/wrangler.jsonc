@@ -1,0 +1,14 @@
+// ペタカレのサイト（ファイルを置くだけ。サーバーで動く処理は無い）
+// 公開先: https://petacal.seventh-well.com/  鍵と権限は kajisho5/tower の projects/petacal.toml
+{
+  "name": "petacal-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "petacal.seventh-well.com/*", "zone_name": "seventh-well.com" }],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

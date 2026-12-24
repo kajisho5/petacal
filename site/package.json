@@ -1,0 +1,16 @@
+{
+  "name": "petacal-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check.mjs",
+    "fonts": "astro build && python3 scripts/fonts.py"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  }
+}

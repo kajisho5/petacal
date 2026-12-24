@@ -1,0 +1,57 @@
+---
+import Sub from '../../layouts/Sub.astro';
+---
+<Sub
+  lang="en"
+  title="Petacal Privacy Policy"
+  description="Privacy policy and contact for Petacal, a calendar app for iPhone, iPad and Mac."
+  heading={['Privacy Policy']}
+  pair={{ ja: '/privacy/', en: '/en/privacy/' }}
+  policy
+>
+  <p class="meta" id="privacy">Effective November 12, 2026. Updated November 14, 2026.</p>
+
+  <p>This policy explains how SEVENTHWELL ("we") handles information in Petacal ("the app") for iPhone, iPad and Mac. This is a translation of the Japanese policy.</p>
+
+  <h2>1. Information we collect</h2>
+  <p>We do not collect your events, records, photos, notes, amounts or any other information that identifies you through the app. The app does not send information to our servers and contains no advertising, usage analytics or third-party analytics services.</p>
+
+  <h2>2. Information handled on your device</h2>
+  <ul>
+    <li><strong>Events</strong>: With your permission, the app reads and writes the calendars set up on your device. Event contents are handled only on your device.</li>
+    <li><strong>Records and photos</strong>: Records, amounts, notes and photos are stored on your device.</li>
+    <li><strong>Text reading and AI</strong>: Reading dates and amounts from photos and text, and AI reading of titles and places on supported devices, all happens on your device.</li>
+    <li><strong>Notifications</strong>: Budget notifications are created on your device. They do not include amounts.</li>
+  </ul>
+
+  <h2>3. Google data</h2>
+  <p>Only if you connect a Google account directly in the app's settings, the app uses the Google Calendar API to handle the following information.</p>
+  <ul>
+    <li>What it reads: your list of calendars (names and colors), events (title, date and time, place, notes and color) and event color definitions. Your account's email address is read as the ID of your main calendar.</li>
+    <li>What it writes: only the events you add, change or delete in the app.</li>
+    <li>How it is used: only to show events in the app and to save events as you direct. It is not used for advertising, usage analytics or AI training.</li>
+    <li>Where it is stored: sign-in information (tokens) is stored in the device's keychain, and loaded events are stored on your device. It is not sent to our servers or given to third parties.</li>
+    <li>Deletion: Disconnect in the app's settings revokes access at Google and deletes the sign-in information and events from your device. Events in Google Calendar are not deleted. You can also revoke access in your Google Account settings (<a href="https://myaccount.google.com/permissions">third-party access</a>).</li>
+  </ul>
+  <p>Petacal's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>4. Purchases</h2>
+  <p>In-app purchases are processed by Apple. We can see only the sales totals Apple provides (counts and amounts that do not identify you) and do not receive your name or payment information. Your plan is checked on your device. For how Apple handles information, see Apple's privacy policy.</p>
+
+  <h2>5. Sharing with third parties</h2>
+  <p>Because we do not collect information, we do not share it with third parties. Google data is not given to third parties either, as described in section 3.</p>
+
+  <h2>6. Deleting information</h2>
+  <p>Deleting the app removes its data from your device. Calendar events remain in the calendar account they belong to, such as iCloud or Google.</p>
+
+  <h2>7. Children</h2>
+  <p>People of any age can use the app without information being collected.</p>
+
+  <h2>8. Changes to this policy</h2>
+  <p>If the policy changes, we will update this page and the date above.</p>
+
+  <h2 id="support">Contact and support</h2>
+  <p>For questions about the app, problems or this policy, email:</p>
+  <p><a href="mailto:info@seventh-well.com">info@seventh-well.com</a></p>
+  <p>Refunds are handled by Apple (<a href="https://reportaproblem.apple.com/">Report a Problem</a>). To cancel a subscription, open the Settings app, tap your name, then Subscriptions.</p>
+</Sub>

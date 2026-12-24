@@ -13,6 +13,7 @@
 - `Petacal/` … アプリ本体（SwiftUI）。iPhone／iPad 用（`Petacal`）と Mac 用（`PetacalMac`）の両方がこのフォルダをビルドする。iPhone 専用の部品（UIKit）は直接書かず、`Features/Common/Platform.swift` の共通の名前を使う。`project.yml` から XcodeGen で `.xcodeproj` をつくる（コミットしない）。
 - `PetacalTests/`・`PetacalMacTests/` … 画面の画像を保存するテスト（架空のデータ）。自動チェックの成果物 `screenshots`・`screenshots-mac` に出る。
 - `design/` … 設計書、モック、モックの生成スクリプト。
+- `site/` … 紹介・サポート・プライバシーポリシーのページ（https://petacal.seventh-well.com ）。Astro でつくる。main に入れると `.github/workflows/deploy-site.yml` が公開する（鍵は kajisho5/tower の `projects/petacal.toml`）。`cd site && npm ci && npm run dev` で手元で見られ、`npm run build` で点検まで行う。値段や対応 OS は `site/src/data/app.ts` だけを直す。前のアドレス（seventh-well.com/petacal/… の4ページ）は、アプリと App Store が使っているので、公式サイト（kajisho5/seventhwell-live）で転送して残す。
 
 ## 開発ルール
 - 外部ライブラリは入れない。

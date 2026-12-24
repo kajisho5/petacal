@@ -1,0 +1,65 @@
+---
+// 全ページ共通の <head>。題名・説明・正規アドレス・言語の対応・共有画像・App Store の案内をここで出す
+import '../styles/base.css';
+import fontBold from '../assets/fonts/seed-xb.woff2?url';
+import { app } from '../data/app';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'ja' | 'en';
+  /** 日本語と英語の両方があるページは、それぞれのアドレス */
+  pair?: { ja: string; en: string };
+  /** 検索向けの情報（JSON-LD） */
+  ld?: object;
+  /** 「見つかりません」のページ */
+  missing?: boolean;
+  color?: string;
+}
+const { title, description, lang = 'ja', pair, ld, missing = false, color = '#1877F2' } = Astro.props;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const url = abs(Astro.url.pathname);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {missing ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url} />
+        {pair && (
+          <>
+            <link rel="alternate" hreflang="ja" href={abs(pair.ja)} />
+            <link rel="alternate" hreflang="en" href={abs(pair.en)} />
+            <link rel="alternate" hreflang="x-default" href={abs(pair.en)} />
+          </>
+        )}
+        <meta name="apple-itunes-app" content={`app-id=${app.storeId}`} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={lang === 'ja' ? app.name : app.nameEn} />
+        <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={abs('/og.png')} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="ペタカレ 予定も記録も、カレンダーにペタッと。" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    <meta name="theme-color" content={color} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={fontBold} as="font" type="font/woff2" crossorigin />
+    {ld && <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

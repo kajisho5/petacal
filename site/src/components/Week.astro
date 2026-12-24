@@ -1,0 +1,16 @@
+---
+// カレンダーの1週（1行）。日付の数字は、開いた日に合わせて scripts/stick.ts が入れる
+interface Props {
+  n: 1 | 2 | 3 | 4 | 5;
+  /** 紙を貼れる週 */
+  stick?: boolean;
+}
+const { n, stick = false } = Astro.props;
+const cols = [1, 2, 3, 4, 5, 6, 7];
+---
+<section class={`wk w${n}`} data-week>
+  {cols.map((c) => stick
+    ? <button class="d" type="button" style={`grid-column:${c}`}><b></b></button>
+    : <div class="d" style={`grid-column:${c}`} aria-hidden="true"><b></b></div>)}
+  <slot />
+</section>

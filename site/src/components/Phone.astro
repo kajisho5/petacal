@@ -1,0 +1,9 @@
+---
+// iPhone の枠に入れたアプリの画面。時刻と電池は、画面写真に入っていないので枠の側で描く
+import type { ImageMetadata } from 'astro';
+interface Props { img: ImageMetadata; alt: string; dark?: boolean; first?: boolean }
+const { img, alt, dark = false, first = false } = Astro.props;
+---
+<div class:list={['ph', { dk: dark }]}>
+  <div class="s"><div class="bar"></div><img src={img.src} width={img.width} height={img.height} alt={alt} loading={first ? 'eager' : 'lazy'} /></div>
+</div>

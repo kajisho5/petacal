@@ -1,0 +1,38 @@
+---
+// サポート・プライバシーポリシー・「見つかりません」のページの枠
+import Base from './Base.astro';
+import '../styles/sub.css'; // 共通のスタイル（Base）を上書きするので、必ずあとに読む
+import { app } from '../data/app';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'ja' | 'en';
+  pair?: { ja: string; en: string };
+  missing?: boolean;
+  /** 見出し。スマホで折り返す所で区切る */
+  heading: string[];
+  /** プライバシーポリシー（見出しを小さめにする） */
+  policy?: boolean;
+}
+const { heading, policy = false, ...head } = Astro.props;
+const ja = head.lang !== 'en';
+---
+<Base {...head}>
+  <header class="nav">
+    <a class="h" href={ja ? '/' : '/en/support/'}><img src="/icon.svg" alt="" width="40" height="40" />{ja ? app.name : app.nameEn}</a>
+    <a class="bt" href={ja ? app.store : app.storeEn}>App Store</a>
+  </header>
+  <div class="hd"><h1>{heading.map((t) => <span>{t}</span>)}</h1></div>
+  <main class:list={{ pv: policy }}><slot /></main>
+  <footer class="ft">
+    {ja ? (
+      <>
+        <a href="/">ペタカレのページへ</a>
+        {policy || head.missing ? <a href="/support/">サポート</a> : <a href="/privacy/">プライバシーポリシー</a>}
+      </>
+    ) : policy ? <a href="/en/support/">Support</a> : <a href="/en/privacy/">Privacy Policy</a>}
+    {head.pair && (ja ? <a href={head.pair.en} lang="en" hreflang="en">English</a> : <a href={head.pair.ja} lang="ja" hreflang="ja">日本語</a>)}
+    <small>© 2026 SEVENTHWELL</small>
+  </footer>
+</Base>

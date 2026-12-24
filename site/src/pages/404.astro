@@ -1,0 +1,16 @@
+---
+import Sub from '../layouts/Sub.astro';
+---
+<Sub
+  title="ページが見つかりません｜ペタカレ"
+  description="お探しのページは見つかりませんでした。"
+  heading={['ページが', '見つかりません']}
+  missing
+>
+  <p>アドレスが変わったか、入力が違っているようです。</p>
+  <ul>
+    <li><a href="/">ペタカレのページ</a></li>
+    <li><a href="/support/">サポート</a></li>
+  </ul>
+  <p lang="en">Page not found. See <a href="/en/support/">Petacal Support</a>.</p>
+</Sub>

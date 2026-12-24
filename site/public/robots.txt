@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://petacal.seventh-well.com/sitemap.xml

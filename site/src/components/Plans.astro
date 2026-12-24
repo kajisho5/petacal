@@ -1,0 +1,11 @@
+---
+// 値段の表
+import { plans } from '../data/app';
+---
+<table class="pr">
+  <tbody>
+    {plans.map((p) => (
+      <tr><th scope="row">{p.name}</th><td><b>{p.yen.toLocaleString('ja-JP')}円</b><small>{p.note}</small></td></tr>
+    ))}
+  </tbody>
+</table>

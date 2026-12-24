@@ -1,0 +1,182 @@
+/* サポート・プライバシーポリシー・「見つかりません」のページ */
+:root {
+  --blue: #1877f2;
+  --deep: #0a4fb8;
+  --ink: #16233d;
+  --sub: #53627c;
+  --ln: rgba(255, 255, 255, 0.34);
+  --pad: 18px;
+}
+body {
+  background: #fff;
+  color: var(--ink);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 56px;
+  padding: 0 var(--pad);
+  background: var(--blue);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+}
+.nav a.h {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.nav img {
+  width: 32px;
+  height: 32px;
+}
+.nav .bt {
+  margin-left: auto;
+  background: #fff;
+  color: var(--deep);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1;
+  padding: 15px 16px;
+  border-radius: 99px;
+}
+/* 見出しの帯：紹介ページと同じ、7つに割ったマス */
+.hd {
+  position: relative;
+  background: var(--blue);
+  color: #fff;
+  padding: 64px var(--pad) 30px;
+  border-top: 1px solid var(--ln);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / 7 - 1px),
+    var(--ln) calc(100% / 7 - 1px) calc(100% / 7)
+  );
+  background-size: 100% 46px;
+  background-repeat: no-repeat;
+}
+.hd h1 {
+  font-size: 40px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+main {
+  padding: 26px var(--pad) 40px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+main > p:first-child {
+  font-size: 17px;
+}
+h2 {
+  font-size: 25px;
+  margin-top: 46px;
+}
+h3 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+p {
+  font-size: 16px;
+  margin-top: 8px;
+}
+ul {
+  margin: 10px 0 0;
+  padding: 0 0 0 1.2em;
+}
+li {
+  font-size: 16px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+li::marker {
+  color: var(--blue);
+}
+main a {
+  color: var(--deep);
+}
+.mail a {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 48px;
+}
+.ft {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px var(--pad) 40px;
+  border-top: 1px solid #d9e1ee;
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.ft a {
+  line-height: 44px;
+}
+.ft small {
+  width: 100%;
+  font-size: 13px;
+  color: var(--sub);
+}
+@media (min-width: 900px) {
+  :root {
+    --pad: 32px;
+  }
+  .nav {
+    height: 72px;
+    font-size: 21px;
+  }
+  .nav img {
+    width: 40px;
+    height: 40px;
+  }
+  .hd {
+    padding: 92px 0 40px;
+  }
+  .hd h1 {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 var(--pad);
+    font-size: 60px;
+  }
+  main {
+    padding-top: 44px;
+  }
+  h2 {
+    font-size: 32px;
+    margin-top: 64px;
+  }
+  h3 {
+    font-size: 21px;
+  }
+  p,
+  li {
+    font-size: 17px;
+  }
+}
+.pv > p:first-child {
+  font-size: 14px;
+  color: var(--sub);
+  margin-top: 0;
+}
+.pv h2 {
+  font-size: 22px;
+  margin-top: 40px;
+}
+.pv h2:first-of-type {
+  margin-top: 30px;
+}
+.pv li strong {
+  font-weight: 800;
+}
+@media (min-width: 900px) {
+  .pv h2 {
+    font-size: 27px;
+    margin-top: 54px;
+  }
+}

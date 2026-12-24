@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/home.css'; // 共通のスタイル（Base）を上書きするので、必ずあとに読む
+import Phone from '../components/Phone.astro';
+import Plans from '../components/Plans.astro';
+import Pudding from '../components/Pudding.astro';
+import Receipt from '../components/Receipt.astro';
+import Tape from '../components/Tape.astro';
+import Week from '../components/Week.astro';
+import { app, colors } from '../data/app';
+import month from '../assets/screens/month.webp';
+import records from '../assets/screens/records.webp';
+import stats from '../assets/screens/stats.webp';
+import photos from '../assets/screens/photos.webp';
+import mac from '../assets/screens/mac.webp';
+import ipad from '../assets/screens/ipad.webp';
+
+const title = 'ペタカレ｜予定も家計簿も写真も、ひとつのカレンダーに';
+const description =
+  '予定も、お金も、写真も、ひとつのカレンダーに貼るだけ。レシートを撮ると金額が入り、月の収支がひと目で分かります。無料で使える、iPhone・iPad・Mac のカレンダーアプリです。';
+const at = (path: string) => new URL(path, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': at('/#site'), url: at('/'), name: app.name, alternateName: app.nameEn, inLanguage: 'ja' },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': at('/#app'),
+      name: app.name,
+      alternateName: app.nameEn,
+      url: at('/'),
+      description,
+      image: at('/icon-192.png'),
+      screenshot: [month, records, stats].map((img) => at(img.src)),
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: `iOS ${app.os}, iPadOS ${app.os}, macOS ${app.os}`,
+      inLanguage: 'ja',
+      installUrl: app.store,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'JPY', url: app.store },
+      publisher: { '@type': 'Organization', name: 'SEVENTHWELL', url: 'https://seventh-well.com/' },
+    },
+  ],
+};
+---
+<Base title={title} description={description} ld={ld}>
+  <Fragment slot="head">
+    {/* 紙を貼る動きは、動きを付けられるときだけ使う。うまく動かなかったら、全部見えている状態に戻す */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      addEventListener('error', () => document.documentElement.classList.remove('js'));
+    </script>
+    <noscript><style>.tray { display: none }</style></noscript>
+  </Fragment>
+  <Pudding />
+  <header class="top">
+    <div class="nav">
+      <img src="/icon.svg" alt="" width="40" height="40" />ペタカレ<span class="sum">収支<b data-total>0円</b></span><a href={app.store}>App Store</a>
+    </div>
+    <div class="wd" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+  </header>
+  <main>
+    <Week n={1} stick>
+      <div class="cell">
+        <h1><span>予定も記録も、</span><span>カレンダーに</span><span>ペタッと。</span></h1>
+        <p class="lead">予定も、お金も、写真も。ひとつのカレンダーに貼るだけで、月の流れと収支がひと目でわかります。</p>
+      </div>
+      <div class="tray">
+        <p><span data-guide aria-live="polite">押すと、今日のマスに貼れます。</span><button class="un" type="button" data-undo hidden>はがす</button></p>
+        <div class="kit">
+          <button class="k" type="button" data-kind="event" aria-label="予定「歯医者」を貼る"><span class="e" style="--r:-3deg">9:00<b>歯医者</b></span></button>
+          <button class="k" type="button" data-kind="out" aria-label="出金「ランチ 1,200円」を貼る"><span class="r" style="--r:2deg">ランチ<b>−1,200</b></span></button>
+          <button class="k" type="button" data-kind="photo" aria-label="写真「プリン」を貼る"><span class="ph0" style="--r:-2deg"><svg><use href="#pud"></use></svg></span></button>
+          <button class="k" type="button" data-kind="in" aria-label="入金「おこづかい 5,000円」を貼る"><span class="p" style="--r:3deg">おこづかい<b>+5,000</b></span></button>
+        </div>
+      </div>
+      <div class="cell ct">
+        <div class="cta"><a class="btn" href={app.store}>App Store で入手</a><small>無料で使えます<br />iPhone・iPad・Mac</small></div>
+      </div>
+      <div class="free">
+        <div class="st pt"><Tape /><Phone img={month} first alt="ペタカレの月の画面。予定は色の帯、お金は金額で、同じカレンダーに並んでいる" /></div>
+      </div>
+    </Week>
+
+    <Week n={2}>
+      <div class="cell">
+        <h2><span>届いたメッセージが、</span><span>そのまま予定に。</span></h2>
+        <p class="lead">文章を貼り付けると、日付と時刻を読み取って予定の案をつくります。iPhone と iPad では、ほかのアプリの共有ボタンからも送れます。</p>
+      </div>
+      <div class="free msgs" data-msg>
+        <div class="msg pt"><Tape yellow /><mark>来週の水曜、19時</mark>から<mark>ごはん会</mark>！<br />6人くらいで集まろう</div>
+        <dl class="res pt" style="--dl:.3s"><dt>題名</dt><dd>ごはん会</dd><dt>日時</dt><dd data-wed>水曜日 19:00</dd></dl>
+      </div>
+    </Week>
+
+    <Week n={3}>
+      <div class="cell">
+        <h2><span>日付を長押しして、</span><span>題名を書くだけ。</span></h2>
+        <p class="lead">予定の色は50色から選べます。iPhone に入っている iCloud や Google のカレンダーも、いっしょに並びます。</p>
+      </div>
+      <div class="pal" aria-hidden="true">
+        {colors.map((c) => <i style={`--c:${c}`}></i>)}
+        <span>ここにあるのが、50色ぜんぶです。</span>
+      </div>
+    </Week>
+
+    <Week n={4}>
+      <div class="cell">
+        <h2><span>レシートを撮ると、</span><span>金額が入る。</span></h2>
+        <p class="lead">金額と日付を写真から読み取ります。保存の前に、自分の目で確かめられます。金額だけでも、メモだけでも残せます。</p>
+      </div>
+      <div class="free two">
+        <div class="st pt"><Tape /><Phone img={records} alt="記録の画面。日ごとに、使ったお金と入ったお金が並んでいる" /></div>
+        <Receipt />
+      </div>
+    </Week>
+
+    <Week n={5}>
+      <div class="cell">
+        <h2><span>月末を待たずに、</span><span>今月の収支が分かる。</span></h2>
+        <p class="lead">月の合計と日ごとの増減は、自動でグラフになります。</p>
+        <p class="lead"><span class="pro">Pro</span>種目ごとの合計と、写真を並べた月の表示も使えます。</p>
+      </div>
+      <div class="free two">
+        <div class="st pt"><Tape /><Phone img={stats} alt="集計の画面。月の収支の合計と、日ごとの増減のグラフ" /></div>
+        <div class="p2 pt" style="--dl:.28s"><Tape yellow /><Phone img={photos} dark alt="写真表示の月の画面（ダークモード）" /></div>
+      </div>
+    </Week>
+  </main>
+
+  <section class="wide">
+    <div class="mac pt"><Tape /><img src={mac.src} width={mac.width} height={mac.height} loading="lazy" alt="Mac の月の画面。左にカレンダー、右にその日の予定と記録" /></div>
+    <div class="pad pt" style="--dl:.2s"><Tape yellow /><img src={ipad.src} width={ipad.width} height={ipad.height} loading="lazy" alt="iPad の月の画面" /></div>
+  </section>
+
+  <section class="after">
+    <h2>iPad でも Mac でも。</h2>
+    <p>広い画面では、カレンダーとその日の内容が横に並びます。</p>
+    <h2 class="n"><span>無料ではじめて、</span><span>必要になったら Pro。</span></h2>
+    <Plans />
+    <p class="more">価格はすべて税込です。Pro で増えるもの：種目ごとの収支、趣味の予算と使いすぎのお知らせ、月のまとめ画像、候補日づくり、月の「金額」「写真」表示。写真は1件に10枚まで、AIの読み取りは回数の制限なし。</p>
+    <a class="btn" href={app.store}>App Store で入手</a>
+    <div class="facts">
+      <div><h3>記録は、端末の中だけ</h3><p>予定も金額も写真も、開発者のサーバーへ送りません。</p></div>
+      <div><h3>お金は隠せる</h3><p>記録と金額と集計を、Face ID や Touch ID でロックできます。</p></div>
+      <div><h3>Google カレンダーともつながる</h3><p>設定で Google アカウントをつなぐと、予定を見て、追加・変更・削除できます。データは端末と Google のあいだだけでやりとりします。</p></div>
+      <div><h3>使える機種</h3><p>iOS・iPadOS {app.os}、macOS {app.os} 以降の iPhone・iPad・Mac。</p></div>
+    </div>
+    <div class="ask">
+      <h3>困ったときは</h3>
+      <p>よくある質問は<a href="/support/">サポートのページ</a>にまとめています。メールでもお答えします。<br /><a class="ml" href={`mailto:${app.mail}`}>{app.mail}</a></p>
+    </div>
+    <footer class="ft">
+      <a href="/support/">サポート</a><a href="/privacy/">プライバシーポリシー</a><a href={app.terms}>利用規約</a><small>© 2026 SEVENTHWELL</small>
+    </footer>
+  </section>
+  <script>
+    import '../scripts/stick';
+  </script>
+</Base>

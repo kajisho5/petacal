@@ -19,7 +19,7 @@
   - 本人がサブタイトルとキーワードを App Store Connect で変えていたので、`store/metadata-ja.md` に写した。掲載文を書き込む前に、`store-metadata` を `dump` で動かして今の文を必ず確かめる。
   - 英語対応は次の **1.2** で出す（上の「1.1 の残り」は 1.2 の残りと読む）。英語の掲載文 `store/metadata-en.md`、ページ `store/support-en.html`・`store/privacy-en.html`、英語の画像 `store/screenshots/en/`・`store/creative/en-US/` を用意した。
   - 1.2 の残り：英語のページを公式サイト（seventhwell-live の `public/petacal/en/`）に置く・配信国・買い切りの海外価格・掲載文と画像の登録・審査への提出。
-  - 未確認：Google の OAuth の公開の状態と確認の申請。1.1 で連携が一般に公開されているので、テスト中のままだと登録したテストユーザー以外はつなげない。
+  - Google の OAuth は 2026-12-22 に「本番環境」にした。確認の申請はまだ（申請文・動画の台本・残りの作業は `store/google-verification.md`）。確認が済むまで、新しくつなげる人は合計100人まで。
 
 ### 確かめていないこと
 

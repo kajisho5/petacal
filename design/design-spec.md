@@ -628,9 +628,9 @@ S-09〜S-14 の iPad・Mac・iPhone Duo 内側での見え方：どれもシー�
 
 ### 6. プライバシーと審査
 
-- プライバシーポリシー（https://seventh-well.com/petacal/privacy/ ）に「Google のデータ」の節を足す：読むもの、使い道（このアプリの画面に出すだけ）、保存場所（端末）、第三者に渡さない、Google API Services User Data Policy（Limited Use を含む）に従うこと。
+- プライバシーポリシー（https://petacal.seventh-well.com/privacy/ ）に「Google のデータ」の節を足す：読むもの、使い道（このアプリの画面に出すだけ）、保存場所（端末）、第三者に渡さない、Google API Services User Data Policy（Limited Use を含む）に従うこと。
 - App Store の「App のプライバシー」：データは開発者に送らないので「データを収集しない」のままでよい、と推測（提出の前にもう一度確かめる）。
-- Google の確認の申請に要るもの：アプリのホームページ（https://seventh-well.com/petacal/ ）、プライバシーポリシー、ドメインの所有の確認（seventh-well.com）、許可から予定の表示までを見せる動画。
+- Google の確認の申請に要るもの：アプリのホームページ（https://petacal.seventh-well.com/ ）、プライバシーポリシー、ドメインの所有の確認（seventh-well.com）、許可から予定の表示までを見せる動画。
 
 ### 6.5 実装（2026-11-14）
 

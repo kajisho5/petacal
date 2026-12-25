@@ -120,7 +120,7 @@ AI による読み取りは、Apple Intelligence に対応した端末でのみ�
 | 項目 | 状態 |
 |---|---|
 | 名前 | 「ペタカレ」は仮称。App Store 上で同じ名前のアプリは見つからなかった（2026-11-12 に Web 検索で確認）。似た名前に「ペアカレ」（シフト共有のカレンダー）がある。商標は未確認 |
-| プライバシーポリシーの URL | https://seventh-well.com/petacal/privacy/ （元の文は `store/privacy.html`。公式サイトのリポジトリ kajisho5/seventhwell-live の `public/petacal/privacy/index.html` に置く） |
-| サポートの URL | https://seventh-well.com/petacal/ （元の文は `store/support.html`） |
+| プライバシーポリシーの URL | https://petacal.seventh-well.com/privacy/ （ページは main の `site/`。main に入れると公開される） |
+| サポートの URL | https://petacal.seventh-well.com/support/ （ページは main の `site/`） |
 | 問い合わせ先のメールアドレス | info@seventh-well.com（本人が了承、2026-11-12） |
 | スクリーンショット | 自動チェックのテスト `storeShots` が、iPhone（1206×2622・1320×2868）、iPad 13インチ（2064×2752）、iPhone Duo の外側（1398×2034）、Mac（1440×900）で4枚ずつ撮る。`python3 tools/store_screenshots.py <画像のフォルダ> <出力>` で、受け付けられる寸法だけを選び、透明の部分を消す。App Store Connect へのアップロードは未着手（名前と URL が決まってから）。Mac の画像は、横のメニューの選んだ行が黒い帯になり使えない（すべての Mac の画像で同じ。撮り方の限界と推測。実際の Mac での見え方は未確認） |

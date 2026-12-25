@@ -19,8 +19,8 @@ import asc_products as asc  # noqa: E402  (the same key handling and HTTP helper
 
 # locale -> (file, privacy policy URL, support URL)
 LOCALES = {
-    "ja": ("metadata-ja.md", "https://seventh-well.com/petacal/privacy/", "https://seventh-well.com/petacal/"),
-    "en-US": ("metadata-en.md", "https://seventh-well.com/petacal/en/privacy/", "https://seventh-well.com/petacal/en/"),
+    "ja": ("metadata-ja.md", "https://petacal.seventh-well.com/privacy/", "https://petacal.seventh-well.com/support/"),
+    "en-US": ("metadata-en.md", "https://petacal.seventh-well.com/en/privacy/", "https://petacal.seventh-well.com/en/support/"),
 }
 CATEGORIES = {"primaryCategory": "PRODUCTIVITY", "secondaryCategory": "LIFESTYLE"}
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}

@@ -51,7 +51,7 @@ Pro is available as a yearly or monthly plan, each with a 1-week free trial for 
 Yearly and monthly plans renew automatically unless canceled at least 24 hours before the end of the current period. Cancel any time in the Settings app: tap your name, then Subscriptions.
 
 Terms of Use (Apple's standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://seventh-well.com/petacal/en/privacy/
+Privacy Policy: https://petacal.seventh-well.com/en/privacy/
 <!-- /field -->
 
 <!-- field:keywords -->

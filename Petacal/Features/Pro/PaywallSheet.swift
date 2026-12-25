@@ -194,7 +194,7 @@ struct PaywallSheet: View {
 /// プライバシーポリシー (in the app until a public page exists).
 struct PrivacyPolicyScreen: View {
     /// The same text, published on the web (store/privacy.html in this repository).
-    static let webURL = URL(string: "https://seventh-well.com/petacal/privacy/")!
+    static let webURL = URL(string: "https://petacal.seventh-well.com/privacy/")!
 
     var body: some View {
         ScrollView {

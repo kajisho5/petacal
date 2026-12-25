@@ -14,6 +14,13 @@
 - **2026-12-18 追記**：バージョン 1.0（ビルド 18）は 2026-11-15 に Guideline 2.1 - Information Needed で戻された（REJECTED）。不具合の指摘ではなく、実機の画面収録と、目的・使い方・外部サービス・地域差・規制の説明を審査メモに書いて出し直すように、という求め。課金の3商品はアプリと一緒に審査に出すので、READY_TO_SUBMIT のまま。ビルド 18 は TestFlight でまだ有効。
   - 対応：審査メモの英文は `store/review-notes.md`、収録の台本は `store/review-recording.md`。`store-release` を `submit` で動かすとき、入力 `video_url` に収録のリンクを入れると、メモに書き込んでから提出する（リンクが無いと提出しない）。
 
+- **2026-12-22 追記**（App Store Connect と App Store の公開情報で確認）：
+  - iPhone／iPad の 1.1 は 2026-12-21 に公開済み。中身は 2026-11-14 のビルドと思われる（Google の連携あり・日本語だけ）。Mac は 1.0 が公開済み。販売は日本では確認でき、アメリカのストアには無い。
+  - 本人がサブタイトルとキーワードを App Store Connect で変えていたので、`store/metadata-ja.md` に写した。掲載文を書き込む前に、`store-metadata` を `dump` で動かして今の文を必ず確かめる。
+  - 英語対応は次の **1.2** で出す（上の「1.1 の残り」は 1.2 の残りと読む）。英語の掲載文 `store/metadata-en.md`、ページ `store/support-en.html`・`store/privacy-en.html`、英語の画像 `store/screenshots/en/`・`store/creative/en-US/` を用意した。
+  - 1.2 の残り：英語のページを公式サイト（seventhwell-live の `public/petacal/en/`）に置く・配信国・買い切りの海外価格・掲載文と画像の登録・審査への提出。
+  - Google の OAuth は 2026-12-22 に「本番環境」にした。確認の申請はまだ（申請文・動画の台本・残りの作業は `store/google-verification.md`）。確認が済むまで、新しくつなげる人は合計100人まで。
+
 ### 確かめていないこと
 
 - Google の連携が実機で動いたかどうか。`project.yml` には `GOOGLE_CLIENT_ID` が入っている（発行は済んでいる）が、設計書の一覧はまだ「準備中」のまま。一般公開に要る Google の確認（動画つき）の申請も、済んだかどうか分からない。

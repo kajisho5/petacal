@@ -9,7 +9,9 @@ https://developer.apple.com/help/app-store-connect/reference/app-information/cre
 No alpha channel. Guidance (asset-best-practices): a short phrase is fine; no prices, URLs or other stores.
 Everything that must be read sits inside the safe area; outside it is background only.
 Run: python3 design/store_creatives.py  (design/store-art/<dir>-header.png, -search.png and a check sheet)
+     python3 design/store_creatives.py --en  (store/creative/en-US/, needs store/screenshots/en/)
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -21,7 +23,9 @@ SPECS = {
     "header": ((3840, 1646), (1097, 493, 1646, 661)),
     "search": ((3840, 2560), (836, 765, 2168, 1030)),
 }
-HEAD = "予定も記録も、ペタッと。"
+TEXT = {"ja": ("予定も記録も、ペタッと。", "予定も記録も、", "ペタッと。"),
+        "en": ("Plans and spending, one calendar.", "Plans, spending,", "one calendar.")}
+LANG = "ja"
 SHOTS = ["store-440x956-1-month.png", "store-440x956-2-records.png", "store-440x956-3-stats.png"]
 
 
@@ -56,7 +60,8 @@ def background(direction, size):
 
 
 def phone(name, height, radius):
-    shot = A.Image.open(A.SRC / name).convert("RGB")
+    src = A.SRC if LANG == "ja" else A.ROOT / "store" / "screenshots" / LANG / A.SRC.name
+    shot = A.Image.open(src / (name if LANG == "ja" else f"{LANG}-{name}")).convert("RGB")
     shot = shot.resize((round(shot.width * height / shot.height), height), Image.LANCZOS)
     return A.rounded(shot, radius)
 
@@ -105,8 +110,8 @@ def header(direction):
     img = background(direction, (w, h))
     d = ImageDraw.Draw(img)
     # inside the safe area: the line on the left, two screens on the right
-    tw = headline(d, direction, "予定も記録も、", sx + 10, sy + 170, 104)
-    headline(d, direction, "ペタッと。", sx + 10, sy + 320, 104)
+    tw = headline(d, direction, TEXT[LANG][1], sx + 10, sy + 170, 104)
+    headline(d, direction, TEXT[LANG][2], sx + 10, sy + 320, 104)
     assert sx + 10 + tw <= sx + sw - 560, "header text runs into the screens"
     for i, (name, tilt) in enumerate(((SHOTS[0], -4), (SHOTS[2], 4))):
         card = phone(name, 540, 40)
@@ -120,7 +125,7 @@ def search(direction):
     (w, h), (sx, sy, sw, shh) = SPECS["search"]
     img = background(direction, (w, h))
     d = ImageDraw.Draw(img)
-    headline(d, direction, HEAD, sx + sw / 2, sy + 10, 96, anchor="ma")
+    headline(d, direction, TEXT[LANG][0], sx + sw / 2, sy + 10, 96, anchor="ma")
     for i, name in enumerate(SHOTS):
         card = phone(name, 790, 50)
         x = round(sx + sw / 2 - card.width * 1.5 - 60 + i * (card.width + 60))
@@ -161,5 +166,16 @@ def main():
     print("wrote", OUT)
 
 
+def english():
+    """The chosen direction (B color) in English, straight into store/creative/en-US/."""
+    global LANG
+    LANG = "en"
+    out = A.ROOT / "store" / "creative" / "en-US"
+    out.mkdir(parents=True, exist_ok=True)
+    header("B-color").save(out / "header.png")
+    search("B-color").save(out / "search.png")
+    print("wrote", out)
+
+
 if __name__ == "__main__":
-    main()
+    english() if "--en" in sys.argv else main()

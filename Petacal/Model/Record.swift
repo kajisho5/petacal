@@ -77,9 +77,10 @@ extension RecordKind {
         }
     }
 
-    nonisolated var symbol: String {
+    /// Main actor only (it follows the currency setting); the screens are its only users.
+    var symbol: String {
         switch self {
-        case .balance: "yensign.circle"
+        case .balance: Amount.symbol
         case .oshi: "heart"
         case .free: "note.text"
         }

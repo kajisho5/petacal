@@ -2,7 +2,9 @@
 """Checks the App Store text in store/metadata-ja.md against Apple's limits.
 
 Limits (App Store Connect Help, app-information and platform-version-information):
-name 2-30 characters, subtitle 30, promotional text 170, description 4000, keywords 100 bytes.
+name 2-30 characters, subtitle 30, promotional text 170, description 4000, keywords 100.
+The page says "100 bytes" for keywords, but App Store Connect accepted 117 bytes (47 characters) of Japanese
+for version 1.1 (read back 2026-12-22), so characters are counted here and the bytes only printed.
 """
 import re
 import sys
@@ -24,12 +26,12 @@ def main(path="store/metadata-ja.md"):
         errors += not ok
         print(f"{'OK ' if ok else 'NG '} {key}: {n} / {limit} 文字")
     kw = f.get("keywords", "")
-    b = len(kw.encode("utf-8"))
+    n = len(kw)
     words = [w for w in kw.split(",") if w]
     dup = [w for w in words if w in f.get("name", "") or w in f.get("subtitle", "")]
-    ok = 0 < b <= 100 and not dup and all(w == w.strip() for w in words)
+    ok = 0 < n <= 100 and not dup and all(w == w.strip() for w in words)
     errors += not ok
-    print(f"{'OK ' if ok else 'NG '} keywords: {b} / 100 バイト（{len(words)} 語）" + (f" 名前・サブタイトルと重複: {dup}" if dup else ""))
+    print(f"{'OK ' if ok else 'NG '} keywords: {n} / 100 文字（{len(kw.encode("utf-8"))} バイト・{len(words)} 語）" + (f" 名前・サブタイトルと重複: {dup}" if dup else ""))
     return 1 if errors else 0
 
 
